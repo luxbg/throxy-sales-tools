@@ -1,0 +1,7 @@
+{
+ "engine": "canary",
+ "repo": "Mediform/canary-1b-v2-mlx-q8",
+ "load_s": 2.2,
+ "peak_rss_mb": 1202,
+ "mlx_peak_mb": 1335
+}

@@ -1,0 +1,7 @@
+{
+ "engine": "q06_auto",
+ "repo": "mlx-community/Qwen3-ASR-0.6B-8bit",
+ "load_s": 2.7,
+ "peak_rss_mb": 1148,
+ "mlx_peak_mb": 1365
+}

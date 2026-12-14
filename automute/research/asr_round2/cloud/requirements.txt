@@ -1,0 +1,2 @@
+websockets>=13
+google-cloud-speech>=2.26  # only for google_chirp3.py

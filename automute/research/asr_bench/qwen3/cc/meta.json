@@ -1,0 +1,8 @@
+{
+ "engine": "qwen3/cc",
+ "repo": "mlx-community/Qwen3-ASR-0.6B-8bit",
+ "load_s": 1.1,
+ "peak_rss_mb": 1144,
+ "mlx_peak_mb": 1365,
+ "delay_ms": null
+}

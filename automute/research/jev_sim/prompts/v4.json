@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. State = per-second timeline of a speech recognizer from pickup ('n s:' = all words heard so far; same text as the line before = silence that second). The recognizer drops 'not' and '?', mishears words ('movie box' = Mobilbox, 'Wolfsmeer weitergeleitet' = an Voicemail weitergeleitet, 'la maison' = la messagerie, 'you preach' = you reached) and guesses the wrong language. Recordings start at once, often mid-sentence, and grow every second into a full sentence. A live person says a short greeting, name or question and then WAITS (text stays the same) or says nothing at all. Who answered?",
+  "criteria": {
+   "human": "Short greeting/name/'yes' that then stays unchanged, repeated greeting ('Hello. Hello.'), '<name> speaking', 'who is this', 'yes?', 'sorry, one second', 'call you back', 'vous voulez me contacter'. Only words a person says live; nothing about messages, availability, recording or calling.",
+   "voicemail": "Any recorded mailbox, personal greeting or carrier message, any language, even partial or garbled: voicemail, mailbox, forwarded to / weitergeleitet / transféré / redirigido, Mobilbox, Combox, Sprachbox, messagerie, répondeur, buzón, segreteria, telefonsvarer, EE / O2 messaging service, 'you('ve) reached <name>', 'Hi, this is <name>' followed by more, can('t) take your call, missed your call, not available / indisponible / nicht erreichbar / no está disponible, nicht gestört werden, leave a message, at the tone, the person you're calling / trying to reach, a phone number read out as digits.",
+   "call_screener": "Automated assistant asking who is calling: record/say your name and reason for calling, what's your name, ¿cuál es tu nombre, enregistrez votre nom et le motif, Ihren Namen und den Grund, I'm an AI / virtual assistant, Call Assist / Call Screening by Google, I'll see if this person is available.",
+   "phone_menu": "Company line: thank you for calling / welcome to <company>, press <n>, appuyez sur, our hours, this call may be monitored.",
+   "unclear": "Silence, a lone filler word, or a greeting or name only on the newest line (wait one second to see if it pauses or keeps talking)."
+  }
+ }
+}

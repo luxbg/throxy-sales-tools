@@ -1,0 +1,8 @@
+{
+ "engine": "nemotron",
+ "repo": "mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit",
+ "load_s": 1.1,
+ "peak_rss_mb": 835,
+ "mlx_peak_mb": 933,
+ "delay_ms": 320
+}

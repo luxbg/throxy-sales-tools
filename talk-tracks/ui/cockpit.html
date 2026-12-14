@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call cockpit</title>
+<meta name="claude:search" content="A live cold-call cockpit with talk tracks for many B2B clients: script, qualifying outcomes that say continue or disqualify, objections, proof, jargon and a fast client switcher.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>/*CORE_CSS*/
+body{font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 10px}
+.pick{border-color:var(--accent);color:var(--accent);font-weight:700}
+.variants{display:flex;gap:4px;flex-wrap:wrap;align-items:center;border-left:2px solid var(--line);padding-left:8px}
+.variants button{padding:3px 9px;font-size:13px}
+.variants button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+#who{padding:0 10px 6px}
+#pl .row{display:flex;gap:8px;align-items:center;margin:3px 0}
+#pl .row>button{flex:1;text-align:left;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#pl label{padding:6px;cursor:pointer}
+#pl input{width:18px;height:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header .sp{flex:1}
+#verdict{margin:0 10px;border-radius:10px;padding:9px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px solid currentColor}
+#verdict strong{font-size:22px}
+#verdict.go{background:var(--go-bg);color:var(--go)}#verdict.stop{background:var(--stop-bg);color:var(--stop)}#verdict.flag{background:var(--flag-bg);color:var(--flag)}#verdict.ask{background:var(--ask-bg);color:var(--ask)}
+#verdict .say{margin:0;font-size:17px;color:var(--ink)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;padding:10px}
+.col{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:0}
+.col h2{font-size:13px;color:var(--accent);margin:6px 0}
+.say{font-size:16px;margin:3px 0}
+.line{border-top:1px solid var(--line);padding:6px 0}
+.q{background:var(--bg)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{padding:3px 8px;font-size:13px}
+@media (max-width:900px){body{overflow:auto}main{display:block}.col{margin-bottom:10px}}
+</style></head><body>
+<header></header><div id="who" class="small dim"></div><div id="verdict" role="status"></div><main><section class="col" id="script"></section><section class="col" id="fit"></section><section class="col" id="ref"></section></main>
+<script>/*CORE_JS*/
+let tab = 'obj', picks = {}, last = null;
+function verdict() {
+  const c = cur();
+  const chosen = c.qualifying.filter(q => q.label in picks).map(q => ({ q, o: q.outcomes[picks[q.label]] }));
+  const stop = chosen.find(x => x.o.type === 'stop') || ('hard' in picks ? { q: { label: 'Hard stop' }, o: { when: c.stops[picks.hard] } } : null);
+  const asks = chosen.filter(x => ['ask', 'split', 'note'].includes(x.o.type));
+  const flags = chosen.filter(x => x.o.type === 'flag');
+  const left = c.qualifying.filter(q => q.ask === 'must' && !(q.label in picks));
+  let cls = 'go', head = 'KEEP GOING', body = left.length ? `Still to ask: ${left.map(q => q.label + ' ' + q.collects).join(' · ')}` : 'All must-asks answered. Go for the close.';
+  if (flags.length) { cls = 'flag'; head = 'KEEP GOING, FLAG IT'; body = flags.map(x => x.q.label + ': ' + x.o.when).join(' · ') + (left.length ? ` · still ${left.map(q => q.label).join(', ')}` : ''); }
+  if (asks.length) { const o = asks.at(-1).o; cls = 'ask'; head = { ask: 'ASK THIS', split: 'DEPENDS', note: 'READ THIS' }[o.type]; body = `<span class="say">${slots(followUp(o.full))}</span>`; }
+  if (stop) { cls = 'stop'; head = 'END THE CALL'; body = `${stop.q.label}: ${esc(stop.o.when)}. <span class="say">Thank them and finish. Don't book.</span>`; }
+  $('#verdict').className = cls;
+  $('#verdict').innerHTML = `<strong>${head}</strong><div style="flex:1">${body}</div><button data-reset>New call (R)</button>`;
+}
+function side() {
+  $('#ref').innerHTML = `<div class="tabs">${REF_TABS.map(([id, l]) => `<button data-tab="${id}" class="${id === tab ? 'on' : ''}">${l}</button>`).join('')}</div>${REF_TABS.find(t => t[0] === tab)[2](cur())}`;
+}
+function fit() {
+  const c = cur(), keep = $('#fit').scrollTop;
+  $('#fit').innerHTML = `<h2>Qualify: click what you hear</h2>${c.qualifyingNotes.map(n => `<div class="note">${esc(n)}</div>`).join('')}${c.qualifying.map(q => questionHTML(q, picks)).join('')}
+    ${c.stops.length ? `<h3>Hard stops, any time</h3><div class="outs">${c.stops.map((s, n) => `<button class="out stop ${picks.hard === n ? 'picked' : ''}" data-hard="${n}"><b>${ICON.stop}</b><span>${esc(s)}</span></button>`).join('')}</div>` : ''}
+    ${stopsHTML({ stops: [], flags: c.flags })}`;
+  $('#fit').scrollTop = keep;
+}
+function paint() {
+  const c = cur();
+  if (last !== c.id) { picks = {}; last = c.id; }
+  $('header').innerHTML = clientBar() + `<span class="sp"></span><button data-card>Read first (?)</button><button data-search>Search all (/)</button>`;
+  $('#who').innerHTML = `<b style="color:var(--ink)">${esc(c.name)}</b>${c.say ? ` (say ${esc(c.say)})` : ''} · ${esc(c.oneLiner)} Call: ${esc(c.whoToCall)}`;
+  $('#script').innerHTML = c.flow.map((s, n) => `<div class="line" data-step="${n}"><h2>${n + 1}. ${s.title}</h2>${stepBody(c, { ...s, questions: [] }, picks)}${s.questions?.length ? `<div class="note">→ ${s.questions.join(', ')} in the middle column</div>` : ''}</div>`).join('');
+  $('#fit').scrollTop = 0; fit(); side(); verdict();
+}
+function pick(key, n) { if (picks[key] === n) delete picks[key]; else picks[key] = n; fit(); verdict(); }
+App.pick = pick;
+App.goto = (sec, n) => { if (sec === 'flow') document.querySelector(`[data-step="${n}"]`).scrollIntoView({ block: 'start' }); else { tab = sec; side(); } };
+App.key = e => {
+  const t = { o: 'obj', p: 'proof', j: 'jarg', s: 'cheat' }[e.key];
+  if (t) { tab = t; side(); }
+  else if (e.key === 'r') { picks = {}; fit(); verdict(); }
+  else if (e.key >= '1' && e.key <= '7') App.goto('flow', +e.key - 1);
+  else return false;
+  return true;
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-hard],[data-reset]');
+  if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; side(); }
+  else if (t.dataset.hard) pick('hard', +t.dataset.hard);
+  else { picks = {}; fit(); verdict(); }
+});
+start(paint);
+</script></body></html>

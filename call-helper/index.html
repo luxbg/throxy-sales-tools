@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Call helper</title>
+<style>
+  :root { --bg:#111; --fg:#f4f4f2; --dim:#a3a39d; --good:#7fd08a; --warn:#f0b45a; color-scheme:dark; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.4 -apple-system, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 28px; }
+  /* fixed heights: nothing below may move when a line changes */
+  header { display:flex; justify-content:space-between; gap:20px; height:52px; overflow:hidden; color:var(--dim); font-size:18px; }
+  #qs { white-space:nowrap; }
+  .label { color:var(--dim); font-size:14px; margin:18px 0 6px; }
+  #say { height:230px; overflow:auto; margin:0; font-size:36px; line-height:1.35; }
+  #means { height:60px; overflow:hidden; margin:12px 0; font-size:22px; }
+  #mood.good { color:var(--good); } #mood.careful { color:var(--warn); }
+  #marker { height:26px; text-align:right; color:var(--warn); font-size:17px; }
+  footer { display:flex; justify-content:space-between; align-items:center; margin-top:28px; color:var(--dim); font-size:13px; }
+  button, input { font:inherit; color:var(--fg); background:#1d1d1d; border:1px solid #444; border-radius:8px; padding:6px 12px; }
+  #picker { position:fixed; inset:0; background:var(--bg); padding:60px 20px; }
+  #picker > div { max-width:520px; margin:0 auto; }
+  #picker input { box-sizing:border-box; width:100%; font-size:28px; }
+  #matches button { display:block; width:100%; text-align:left; margin-top:6px; font-size:20px; }
+  #matches button:first-child { border-color:var(--fg); }
+  [hidden] { display:none !important; }
+</style>
+<main>
+  <header><span id="what">Type a client name.</span><span id="qs" aria-label="qualifying questions"></span></header>
+  <div class="label">SAY THIS</div>
+  <p id="say"></p>
+  <p id="means"><span id="meaning"></span> <span id="mood"></span></p>
+  <div id="marker" role="status"></div>
+  <footer>
+    <span>space new · ↑ back · esc new call · type = change client · <span id="audio">no audio yet</span></span>
+    <button id="copy" hidden>Copy practice prompt</button>
+  </footer>
+</main>
+<div id="picker" hidden><div>
+  <input id="search" placeholder="Client name" autocomplete="off" aria-label="client name">
+  <div id="matches"></div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+let clients = [], client, gen = 0, current, next, history = [];
+
+const post = (url, data = {}) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+  .catch(() => { $('marker').textContent = 'server is off'; });
+
+function paint() {
+  $('say').textContent = current ? `“${current.say}”` : '';
+  $('meaning').textContent = current?.means ? `They mean: ${current.means}.` : '';
+  $('mood').className = current?.mood || '';
+  $('mood').textContent = current?.mood === 'good' ? 'Good sign' : current?.mood === 'careful' ? 'Careful' : '';
+  const done = new Set(current?.answered);
+  $('qs').textContent = (client?.questions || []).map(q => `${q} ${done.has(q) ? '✓' : '·'}`).join('  ');
+  $('marker').textContent = next ? `new: ${next.tag} [space]` : '';
+}
+
+const events = new EventSource('/events');
+events.onmessage = ({ data }) => {
+  const e = JSON.parse(data);
+  if (e.type === 'reset') {
+    if (e.gen === gen && client) return;  // reconnect: keep what is on screen
+    gen = e.gen; client = e.client; current = client.opener; next = null; history = [];
+    $('what').textContent = client.what.startsWith(client.name) ? client.what : `${client.name}: ${client.what}`;
+    $('copy').hidden = false;
+    $('picker').hidden = true;
+    paint();
+  } else if (e.type === 'line' && e.gen === gen) {
+    // answered questions only add up
+    e.answered = [...new Set([...(next?.answered || current.answered), ...e.answered])];
+    next = e;
+    $('marker').textContent = `new: ${e.tag} [space]`;
+  } else if (e.type === 'heard') $('audio').textContent = 'hearing';
+  else if (e.type === 'status') $('marker').textContent = next ? `new: ${next.tag} [space]` : e.text;
+};
+
+function openPicker(first = '') {
+  $('picker').hidden = false;
+  $('search').value = first;
+  $('search').focus();
+  search();
+}
+function found() {
+  const q = $('search').value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const key = c => c.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return [...clients.filter(c => key(c).startsWith(q)), ...clients.filter(c => !key(c).startsWith(q) && key(c).includes(q))].slice(0, 6);
+}
+function pick(slug) { document.activeElement.blur(); $('picker').hidden = true; post('/pick', { slug }); }
+function search() {
+  $('matches').replaceChildren(...found().map(c => {
+    const b = document.createElement('button');
+    b.textContent = c.name;
+    b.onclick = () => pick(c.slug);
+    return b;
+  }));
+}
+$('search').oninput = search;
+
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!$('picker').hidden) {
+    if (e.key === 'Enter' && e.target === $('search') && found()[0]) { e.preventDefault(); pick(found()[0].slug); }
+    if (e.key === 'Escape' && client) { $('picker').hidden = true; document.activeElement.blur(); }
+    return;
+  }
+  if (e.key === ' ') {
+    e.preventDefault();
+    if (next) { history.push(current); current = next; next = null; paint(); }
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (history.length) { next ||= current; current = history.pop(); paint(); }
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    if (client) post('/reset');
+  } else if (/^[a-z0-9]$/i.test(e.key)) { e.preventDefault(); openPicker(e.key); }
+});
+
+$('copy').onclick = async () => {
+  $('copy').blur();
+  const text = await (await fetch('/prompt?slug=' + encodeURIComponent(client.slug))).text();
+  await navigator.clipboard.writeText(text);
+  $('copy').textContent = 'Copied';
+  setTimeout(() => $('copy').textContent = 'Copy practice prompt', 1500);
+};
+
+fetch('/clients').then(r => r.json()).then(list => { clients = list; if (!client) openPicker(); });
+</script>

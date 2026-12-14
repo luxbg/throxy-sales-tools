@@ -1,0 +1,7 @@
+{
+ "engine": "c1bf",
+ "repo": "nvidia/canary-1b-flash",
+ "load_s": 633.8,
+ "device": "cpu",
+ "peak_rss_mb": 6997
+}

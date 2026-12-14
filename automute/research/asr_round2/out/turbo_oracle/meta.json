@@ -1,0 +1,7 @@
+{
+ "engine": "turbo_oracle",
+ "repo": "mlx-community/whisper-large-v3-turbo",
+ "load_s": 1.1,
+ "peak_rss_mb": 1772,
+ "mlx_peak_mb": 2362
+}

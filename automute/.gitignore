@@ -1,0 +1,59 @@
+# secrets
+.env
+.env.*
+# real call audio, transcripts, logs (people's names, numbers, voices): never commit
+live_calls/
+mic_rec/
+clips_human/
+demo/
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.m4a
+*.jsonl
+*.log
+*.out
+# pages with embedded call audio
+*.html
+!extension/*.html
+# models, envs, caches, vendored third-party code
+.venv*/
+__pycache__/
+*.pyc
+research/asr_bench/parakeet/
+research/asr_bench/clips/
+ref/
+.DS_Store
+# research data with embedded call audio or call transcripts
+research/jev_examples/*.json
+research/jev_no_asr/listen/*.json
+research/asr_round2/ref_fix.json
+research/old/segments_turbo.json
+research/amd_eval/scores/
+.done_*
+research/asr_round2/examples.md
+research/old/endcall_template.npy
+# per-call research data keyed by recording filename (lead names + numbers)
+research/e2e/click_ratio.json
+research/e2e/clean_calls.json
+research/e2e/midcall_files.json
+research/jev_sim/split.json
+research/fast_unmute/prosody.json
+research/fast_unmute/vad.npz
+
+# reports/notes quoting real calls or naming leads (kept on disk only)
+docs/TEST_REPORT.md
+research/ASR_RESEARCH.md
+research/amd_eval/REPORT.md
+research/amd_eval/label.py
+research/asr_bench/REPORT.md
+research/asr_round2/REPORT.md
+research/asr_round2/STREAMING.md
+research/fast_unmute/REPORT.md
+research/jev_no_asr/REPORT.md
+research/jev_sim/PATTERNS.md
+research/jev_sim/PROMPT_REPORT.md
+research/old/PLAN.md
+research/old/results.txt
+!dashboard.html

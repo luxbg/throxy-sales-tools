@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. State = per-second timeline of a speech recognizer from pickup ('n s:' = all words so far; same text as the line before = silence that second). It drops 'not' and '?', mishears words ('movie box' = Mobilbox, 'Wolfsmeer weitergeleitet' = an Voicemail weitergeleitet, 'la maison' or 'bien sûr' = messagerie / vous êtes bien sur, 'you preach' = you reached) and guesses the wrong language. Recordings start at once, often mid-sentence, and grow every second. A live person says a short greeting, name or question, then WAITS (text unchanged) or stays silent. Words only on the newest line are not proof of a person: a greeting, name or fragment there is unclear unless it is already a repeated greeting, '<name> speaking' or a live reaction. Once a person has clearly spoken, later lines stay human. Who answered?",
+  "criteria": {
+   "human": "A short greeting/name/'yes' that stayed unchanged on a later line, a repeated greeting ('Hello. Hello.'), '<name> speaking', 'who is this', 'sorry, one second', 'call you back', 'I have a missed call', 'vous voulez me contacter'. Never a recorded sentence about leaving messages, availability or recording.",
+   "voicemail": "Recorded mailbox, personal greeting or carrier message, any language, even partial or garbled: voicemail, mailbox, forwarded / weitergeleitet / transféré / redirigido, Mobilbox, Combox, Sprachbox, messagerie, répondeur, buzón, segreteria, telefonsvarer, EE / O2 messaging service, 'you('ve) reached', a greeting that runs on into a name and sentence ('Hi, this is…', 'Bonjour, vous êtes / je suis…', 'Bonjour, c'est <name>. Je…'), can('t) take your call, sorry I missed your call, not available / indisponible / pas disponible / nicht erreichbar / no está disponible, nicht gestört werden, leave a message, at the tone, the person you're calling / trying to reach, a phone number read as digits, Movistar, Orange.",
+   "call_screener": "Automated assistant asking who is calling: record/say your name and reason for calling, what's your name, ¿cuál es tu nombre, enregistrez votre nom et le motif, Ihren Namen und den Grund, I'm an AI / virtual assistant, Call Assist / Call Screening by Google, I'll see if this person is available.",
+   "phone_menu": "Company line: thank you for calling / welcome / willkommen / bienvenue <company>, press <n>, appuyez sur, our hours, this call may be monitored, a slogan.",
+   "unclear": "Silence, a lone filler word, or a greeting, name or fragment that appeared only on the newest line."
+  }
+ }
+}

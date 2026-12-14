@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. The transcript is whoever answered, possibly cut off, garbled, or in any language. Recorded greetings often start casually like a real person ('Hey, it's Mark!'). Judge by the LATEST words: any sign the person cannot talk now means a recording, no matter how natural the start sounds. Who answered?",
+  "criteria": {
+   "human": "A live person engaging with the caller right now: 'Hello?' as a question, asking who is calling, or offering to help. Never someone saying they can't talk.",
+   "voicemail": "A recorded greeting or carrier message, even a casual personal one: can't take/grab/get to the phone, not available, leave a message, after the tone/beep, I'll call you back.",
+   "call_screener": "An automated assistant asking the caller to state or record their name or reason for calling.",
+   "phone_menu": "An automated menu: press 1, say an option, please hold.",
+   "unclear": "Not enough evidence yet: a bare greeting that asks nothing, a name only, or garbled text."
+  }
+ }
+}

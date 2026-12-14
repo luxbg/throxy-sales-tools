@@ -1,0 +1,13 @@
+{
+ "engine": "pseudo_q06_rhyb_250_min1",
+ "repo": "mlx-community/Qwen3-ASR-0.6B-8bit",
+ "chunk_ms": 160,
+ "delay_ms": null,
+ "hop_ms": 250,
+ "mode": "rhyb",
+ "load_s": 1.5,
+ "step_ms_p50": 129.6,
+ "step_ms_p95": 228.0,
+ "peak_rss_mb": 1156,
+ "mlx_peak_mb": 1365
+}

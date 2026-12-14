@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glance coach mock</title>
+<meta name="claude:search" content="Clickable mock of four glanceable layouts for a live sales call helper, played against a made-up phone call. Switch designs with number keys, press Play, hold space for the full line. Dark theme, large type.">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0e1116;color:#eef2f7;font:16px/1.35 -apple-system,system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid #2a313c;align-items:center}
+button{font:inherit;color:inherit;background:#1a2029;border:1px solid #333c49;border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#2f6fed;border-color:#2f6fed}
+button:focus-visible{outline:3px solid #8ab4ff}
+#about{padding:8px 14px;color:#9aa6b6;font-size:14px;min-height:56px}
+/* the other end of the call: not part of the design, this is what you "hear" */
+#ear{margin:0 14px;padding:8px 12px;border:1px dashed #333c49;border-radius:10px;font-size:14px;color:#9aa6b6;min-height:54px}
+#ear b{color:#eef2f7;font-weight:500}
+#stage{flex:1;position:relative;overflow:hidden;margin:10px 14px 14px;border:1px solid #2a313c;border-radius:12px;background:#12161d}
+.keys{font-size:13px;color:#9aa6b6}
+kbd{border:1px solid #444e5c;border-radius:4px;padding:0 5px}
+.muted{color:#9aa6b6}
+.c{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;padding:20px;gap:14px}
+.cue{font-size:clamp(40px,8vw,88px);font-weight:800;line-height:1.05;color:#5fe39a}
+.line{font-size:clamp(22px,3vw,34px);font-weight:700;max-width:22em}
+.dim{opacity:.25}
+.DQ{color:#ff7b72!important}
+/* A strip: a small always-on-top window under the camera */
+.fake{filter:blur(1px);opacity:.35;padding:70px 30px;font-size:14px;columns:2;gap:30px}
+.strip{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(620px,96%);background:#000;border:2px solid #5fe39a;border-top:0;border-radius:0 0 14px 14px;padding:8px 14px;text-align:center;min-height:62px}
+.strip .s1{font-size:26px;font-weight:800;color:#5fe39a}
+.strip .s2{font-size:17px}
+/* D rail */
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px}
+.rail div{border:2px solid #333c49;border-radius:10px;padding:8px;text-align:center;font-weight:700;color:#9aa6b6}
+.rail div.on{border-color:#5fe39a;color:#5fe39a;background:#10261a}
+</style>
+</head>
+<body>
+<header>
+  <button data-d="A">A · Cue word</button>
+  <button data-d="B">B · Your turn</button>
+  <button data-d="C">C · Top strip</button>
+  <button data-d="D">D · Fixed path</button>
+  <button id="play">▶ Play call <kbd>P</kbd></button>
+  <span class="keys"><kbd>1</kbd>–<kbd>4</kbd> design · <kbd>space</kbd> hold = full line (A, C) · <kbd>↓</kbd> next step (D)</span>
+</header>
+<p id="about"></p>
+<div id="ear" aria-live="off"></div>
+<main id="stage"></main>
+<script>
+// Fake client. Each turn: what the prospect says, then the coach's answer 2.5 s after they stop
+// (about 1.5 s transcript + 1 s short Haiku reply; today's long reply is nearer 7 s).
+const TURNS = [
+  { them: "yeah who is this, what's it about", cue: "Name the pain", line: "Brightdock: we stop lorries queuing at your gate. Twenty minutes Tuesday or Thursday?" },
+  { them: "we already have a system for booking slots to be honest", cue: "Sits on top", line: "Good, we sit on top of it. Worth twenty minutes Tuesday or Thursday to compare?" },
+  { them: "look I'm really busy right now, can you just send me an email", cue: "Book, then email", line: "Will do. Pencil Thursday at ten so the email has somewhere to go?" },
+  { them: "what does it even cost", cue: "Price at meeting", line: "Depends on your docks, that's what the twenty minutes settles. Thursday ten or Friday two?" },
+  { them: "fine, friday could work I suppose", cue: "Lock Friday 2", line: "Friday at two it is. What email should the invite go to?" }
+];
+const STEPS = ["Open", "Pain", "Book", "Confirm"];
+const ESCAPES = { 1: "Sits on top of it", 2: "Pencil a time first", 3: "Price = meeting" };
+const STEP_LINES = [
+  "Hey, it's Sam from Brightdock. Half a minute on why I called?",
+  "Do lorries ever queue at your gate waiting for a slot?",
+  "Twenty minutes: Thursday at ten or Friday at two?",
+  "What email should the invite go to?"
+];
+const ABOUT = {
+  A: "One huge 2–3 word cue, nothing else on screen. Listen, glance, say it your way. Hold space for the exact sentence. Needs coach.js: add a short cue, line ≤12 words, drop the meaning line.",
+  B: "Screen stays dark while they talk, so there is nothing to read. When they stop, one line appears. You listen OR read, never both. Needs: answer only to finished sentences, line ≤12 words. Cost: a pause of about 2.5 s.",
+  C: "A, shrunk to a small strip under your camera, over whatever you already look at. Needs: A's format, plus a floating window (new page + Chrome picture-in-picture).",
+  D: "No cards. Always the same four steps and one line for the current step; a refusal only adds one red hint above it. Press ↓ to move on. Needs: nothing per step (written per client); AI only for the hint, or none."
+};
+let d = "A", i = -1, shown = -1, talking = "", heard = "", full = false, step = 0, hint = "", timers = [];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function render() {
+  const t = TURNS[shown], stale = !!talking;
+  $("ear").innerHTML = "On the phone (pretend you hear this): <b>" + esc(talking || heard || "press Play") + "</b>";
+  const s = $("stage");
+  if (d === "A") s.innerHTML = `<div class="c">${!t ? '<div class="muted">Listen</div>' :
+    `<div class="cue ${stale ? "dim" : ""}">${t.cue}</div>${full ? `<div class="line">${t.line}</div>` : ""}`}</div>`;
+  else if (d === "B") s.innerHTML = `<div class="c">${talking ? '<div class="muted" style="font-size:22px">● listen</div>' :
+    t && shown === i ? `<div class="line" style="font-size:clamp(30px,4.5vw,52px)">${t.line}</div>` : '<div class="muted">…</div>'}</div>`;
+  else if (d === "C") s.innerHTML = `<div class="fake" aria-hidden="true">${"Dialer · contact record · company · title · phone · notes · call history · script · tabs. ".repeat(40)}</div>
+    <div class="strip"><div class="s1 ${stale ? "dim" : ""}">${t ? t.cue : "listen"}</div>${t && full ? `<div class="s2">${t.line}</div>` : ""}</div>`;
+  else s.innerHTML = `<div class="rail">${STEPS.map((n, k) => `<div class="${k === step ? "on" : ""}">${n}</div>`).join("")}</div>
+    <div class="c" style="height:calc(100% - 80px)"><div class="line DQ" style="min-height:1.4em;font-size:24px">${hint}</div><div class="line">${STEP_LINES[step]}</div></div>`;
+  document.querySelectorAll("[data-d]").forEach(b => b.setAttribute("aria-pressed", b.dataset.d === d));
+  $("about").textContent = ABOUT[d];
+}
+function stop() { timers.forEach(clearTimeout); timers = []; }
+function reset() { stop(); i = shown = -1; talking = heard = hint = ""; step = 0; full = false; }
+function play() {
+  reset(); render();
+  let at = 500;
+  const later = (ms, f) => timers.push(setTimeout(() => { f(); render(); }, ms));
+  TURNS.forEach((t, n) => {
+    const w = t.them.split(" ");
+    w.forEach((_, k) => later(at += 280, () => { i = n; talking = w.slice(0, k + 1).join(" "); hint = ""; }));
+    later(at += 400, () => { heard = t.them; talking = ""; });
+    later(at += 2100, () => { shown = n; hint = ESCAPES[n] || ""; });
+    at += 5000; // you answer
+  });
+}
+function pick(x) { d = x; render(); }
+document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { pick(b.dataset.d); b.blur(); });
+$("play").onclick = e => { play(); e.currentTarget.blur(); };
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key >= "1" && e.key <= "4") pick("ABCD"[e.key - 1]);
+  else if (e.key === "p") play();
+  else if (e.key === " ") { e.preventDefault(); full = true; render(); }
+  else if (e.key === "ArrowDown" && d === "D") { e.preventDefault(); step = Math.min(step + 1, 3); render(); }
+  else if (e.key === "ArrowUp" && d === "D") { e.preventDefault(); step = Math.max(step - 1, 0); render(); }
+});
+document.addEventListener("keyup", e => { if (e.key === " ") { e.preventDefault(); full = false; render(); } });
+render();
+if (location.search.includes("test")) {
+  console.assert(TURNS.every(t => t.cue.split(" ").length <= 3 && t.line.split(" ").length <= 16), "too long");
+  for (const x of "ABCD") { shown = i = 1; talking = ""; pick(x); console.assert($("stage").textContent.trim(), x); }
+  reset(); pick("A"); document.title = "tested";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+ "engine": "q17_oracle",
+ "repo": "mlx-community/Qwen3-ASR-1.7B-8bit",
+ "load_s": 2.8,
+ "peak_rss_mb": 2105,
+ "mlx_peak_mb": 3081
+}

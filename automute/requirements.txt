@@ -1,0 +1,9 @@
+# system python3 (3.12, Apple Silicon); research/ folders have their own venvs
+numpy>=2.0
+aiohttp>=3.9
+soxr>=0.3
+sounddevice>=0.4
+onnxruntime>=1.17
+librosa>=0.10
+certifi
+mlx-whisper>=0.4  # panel transcript (default) and --old

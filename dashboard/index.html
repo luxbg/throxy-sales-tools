@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Script</title>
+<style>
+:root{
+  --bg:#0e1014; --panel:#161920; --panel2:#1d212a; --line:#2a2f3a; --ink:#eef1f6; --muted:#98a1b0;
+  --accent:#6ea8ff; --accent-bg:rgba(110,168,255,.12); --ok:#4ade80; --ok-bg:rgba(74,222,128,.10);
+  --dq:#f87171; --dq-bg:rgba(248,113,113,.11); --cue:#fbbf24; --cue-bg:rgba(251,191,36,.10);
+  --fs:clamp(15px,calc(.75vw + .85vh),26px);
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --bg:#f3f4f7; --panel:#fff; --panel2:#f0f2f6; --line:#d9dde5; --ink:#14171d; --muted:#5d6675;
+  --accent:#1f5fd6; --accent-bg:rgba(31,95,214,.09); --ok:#15803d; --ok-bg:rgba(21,128,61,.09);
+  --dq:#c62828; --dq-bg:rgba(198,40,40,.08); --cue:#a15c00; --cue-bg:rgba(161,92,0,.09);
+}}
+:root[data-theme="light"]{
+  --bg:#f3f4f7; --panel:#fff; --panel2:#f0f2f6; --line:#d9dde5; --ink:#14171d; --muted:#5d6675;
+  --accent:#1f5fd6; --accent-bg:rgba(31,95,214,.09); --ok:#15803d; --ok-bg:rgba(21,128,61,.09);
+  --dq:#c62828; --dq-bg:rgba(198,40,40,.08); --cue:#a15c00; --cue-bg:rgba(161,92,0,.09);
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:400 var(--fs)/1.38 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.3em .7em}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+kbd{font:600 .62em ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .45em;color:var(--muted)}
+b{font-weight:700}
+.ph{color:var(--accent);font-weight:700}
+
+/* header */
+header{display:flex;align-items:center;gap:.9em;padding:.5em 1em;border-bottom:1px solid var(--line);background:var(--panel);font-size:.62em;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.25em;letter-spacing:.01em;line-height:1.05;white-space:nowrap}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.6em;margin-top:.1em}
+.tabs{display:flex;gap:.3em}
+.tabs button{border-color:transparent;background:transparent;color:var(--muted);font-weight:600}
+.tabs button.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.chips{display:flex;gap:.25em;margin-left:auto;align-items:center}
+.chip{min-width:2.2em;text-align:center;padding:.15em .4em;border-radius:6px;border:1px solid var(--line);color:var(--muted);font-weight:700}
+.chip.ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.chip.dq{background:var(--dq-bg);border-color:var(--dq);color:var(--dq)}
+.chip.unclear{background:var(--cue-bg);border-color:var(--cue);color:var(--cue)}
+.chip.cur{outline:2px solid var(--accent);outline-offset:1px}
+.verdict{font-weight:700;margin:0 .4em;color:var(--muted)}
+.verdict.dq{color:var(--dq)}
+.names{display:flex;gap:.4em}
+.names input{width:8.5em;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:.2em .5em}
+.end{background:var(--dq-bg);border-color:var(--dq);color:var(--dq);font-weight:700}
+
+/* main */
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:.8em;padding:.8em;min-height:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1em 1.2em;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.stage-top{display:flex;justify-content:space-between;align-items:baseline;gap:1em;margin-bottom:.5em}
+.stage-top h1{font-size:.8em;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:800}
+.stage-top span{font-size:.6em;color:var(--muted)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5em;overflow:auto;scrollbar-width:thin}
+.say{font-size:1em;line-height:1.3}
+.ask{border-left:4px solid var(--accent);background:var(--accent-bg);padding:.35em .7em;border-radius:0 8px 8px 0;font-weight:600}
+.cue{font-size:.6em;text-transform:uppercase;letter-spacing:.06em;color:var(--cue);font-weight:700;margin-top:.3em}
+.pc{display:inline-block;font-size:.55em;font-weight:700;line-height:1.5;vertical-align:.18em;margin:0 .15em;padding:0 .5em;border-radius:999px;white-space:nowrap;user-select:none}
+.br{color:var(--cue);font-weight:700;margin:0 .2em;user-select:none}
+.pc.go{color:var(--muted);padding:0 .1em}
+.pc.pause{color:var(--cue);background:var(--cue-bg);border:1px solid currentColor}
+.pc.stop{color:var(--dq);background:var(--dq-bg);border:1px solid currentColor}
+.legend{display:flex;flex-wrap:wrap;gap:.2em 1em;align-items:center;font-size:.55em;color:var(--muted)}
+.wait{font-size:.62em;color:var(--muted);border:1px dashed var(--line);border-radius:999px;padding:.15em .8em;align-self:flex-start}
+.guard{font-size:.62em;color:var(--cue);background:var(--cue-bg);border-radius:8px;padding:.4em .7em}
+.branches{display:grid;gap:.35em;margin-top:auto}
+.branches h2{font-size:.55em;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.branch{display:grid;grid-template-columns:minmax(9em,.34fr) 1fr;gap:.7em;font-size:.68em;align-items:start;border-top:1px solid var(--line);padding-top:.3em}
+.branch b{color:var(--ink)}
+.branch button{justify-self:start;font-size:.95em}
+
+/* question */
+.qtag{font-size:.55em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:.12em .6em;border-radius:999px;align-self:flex-start}
+.qtag.must{background:var(--dq-bg);color:var(--dq)} .qtag.late{background:var(--cue-bg);color:var(--cue)}
+.qbig{font-size:1.18em;font-weight:700;line-height:1.3}
+.answers{display:flex;gap:.5em;padding:3px}
+.answers button{flex:1;font-weight:700;padding:.4em}
+.answers .a-ok{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.answers .a-un{border-color:var(--cue);color:var(--cue);background:var(--cue-bg)}
+.answers .a-dq{border-color:var(--dq);color:var(--dq);background:var(--dq-bg)}
+.answers .picked{outline:3px solid currentColor;outline-offset:1px}
+.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em;font-size:.62em;min-height:0}
+.sig{border-radius:10px;padding:.5em .7em;border:1px solid var(--line)}
+.sig h3{font-size:.9em;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.25em}
+.sig ul{padding-left:1.1em} .sig li{margin:.15em 0}
+.sig.ok{background:var(--ok-bg)} .sig.ok h3{color:var(--ok)}
+.sig.un{background:var(--cue-bg)} .sig.un h3{color:var(--cue)}
+.sig.dq{background:var(--dq-bg)} .sig.dq h3{color:var(--dq)}
+.exit{border:2px solid var(--dq);background:var(--dq-bg);border-radius:10px;padding:.5em .8em;font-size:.8em}
+.exit b{color:var(--dq)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:.6em;margin-top:.6em;padding-top:.6em;border-top:1px solid var(--line)}
+.nav .next{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:.35em 1.4em}
+:root:not([data-theme="light"]) .nav .next{color:#0b0e14}
+.dots{display:flex;gap:.25em;flex-wrap:wrap;justify-content:center;flex:1}
+.dot{width:.7em;height:.7em;border-radius:50%;background:var(--line);border:0;padding:0}
+.dot.on{background:var(--accent)} .dot.done{background:var(--muted)}
+
+/* objections */
+aside{display:flex;flex-direction:column;gap:.6em;min-height:0}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:.35em;font-size:.66em}
+.ob{display:flex;align-items:center;gap:.5em;text-align:left;padding:.4em .55em;line-height:1.2}
+.ob kbd{flex:none}
+.ob .f{margin-left:auto;color:var(--muted);font-size:.85em;flex:none}
+.ob.on{background:var(--accent-bg);border-color:var(--accent)}
+.ob.dnc{grid-column:1/-1;border-color:var(--dq);color:var(--dq);background:var(--dq-bg);font-weight:700}
+.ob.dnc.on{outline:2px solid var(--dq)}
+.resp{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.8em 1em;display:flex;flex-direction:column;gap:.45em}
+.resp.empty{color:var(--muted);font-size:.72em;justify-content:center}
+.resp.empty ul{padding-left:1.1em;display:grid;gap:.3em;margin-top:.4em}
+.resp h2{font-size:.95em}
+.resp .said{font-size:.6em;color:var(--muted)}
+.resp .lab{font-size:.55em;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:-.2em}
+.resp .note{font-size:.6em;color:var(--cue);background:var(--cue-bg);border-radius:8px;padding:.35em .6em}
+.resp .back{font-size:.6em;color:var(--muted)}
+.resp.dncr{border-color:var(--dq)}
+.resp .warn{font-size:.65em;font-weight:700;color:var(--dq)}
+
+/* pronunciation */
+.spk{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;padding:0;margin:0 .15em;vertical-align:middle;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--accent);font-size:.8em}
+.spk svg{width:.9em;height:.9em;fill:currentColor}
+.spk.on{background:var(--accent);color:var(--bg)}
+.rs{font-size:.8em;color:var(--muted);font-style:italic}
+.nm{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:.3em 1.2em}
+.nm div{display:flex;align-items:center;gap:.3em;border-top:1px solid var(--line);padding:.25em 0}
+/* footer */
+footer{display:flex;gap:1.2em;align-items:center;padding:.45em 1em;border-top:1px solid var(--line);background:var(--panel);font-size:.58em;color:var(--muted)}
+footer .tone{color:var(--cue);font-weight:600;flex:1}
+footer span{white-space:nowrap}
+
+/* overlay */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:1.5em;z-index:10}
+.ov.show{display:flex}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1em 1.3em;width:min(1100px,100%);max-height:100%;overflow:auto;font-size:.7em}
+.card h2{font-size:1.1em;margin-bottom:.4em}
+.rtabs{display:flex;gap:.3em;margin-bottom:.7em;flex-wrap:wrap}
+.rtabs button.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.rtabs .x{margin-left:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.35em 1.4em}
+.row{display:grid;grid-template-columns:11em 1fr;gap:.8em;padding:.3em 0;border-top:1px solid var(--line)}
+.row b{color:var(--accent)}
+.card ul{padding-left:1.2em;display:grid;gap:.25em}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:.5em}
+.res button{padding:.7em;font-weight:700}
+.res .booked{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.stat{display:flex;gap:1.5em;flex-wrap:wrap;margin:.3em 0 .8em}
+.stat div{background:var(--panel2);border-radius:10px;padding:.5em .9em}
+.stat b{font-size:1.5em;display:block;color:var(--ink)}
+textarea{background:var(--bg,#0b0d10);color:inherit;border:1px solid var(--line);border-radius:8px;padding:.5em;font:inherit;font-size:.95em}
+.toast{position:fixed;bottom:3.2em;left:50%;transform:translateX(-50%);background:var(--ok);color:#06210f;font-weight:700;padding:.4em 1em;border-radius:999px;font-size:.7em;display:none;z-index:20}
+.toast.show{display:block}
+
+@media (max-width:900px){
+  body{overflow:auto;display:block}
+  main{grid-template-columns:1fr}
+  section,aside{overflow:visible} .signals{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="brand"></div>
+  <input id="picker" list="clientList" placeholder="Client… (/)" aria-label="Client" autocomplete="off" style="width:11em;background:var(--panel2);border:1px solid var(--accent);border-radius:6px;padding:.2em .5em">
+  <datalist id="clientList"></datalist>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="chips"><span class="verdict" id="verdict"></span><span id="chips" class="chips"></span></div>
+  <div class="names">
+    <input id="inName" placeholder="Prospect name" aria-label="Prospect name" autocomplete="off">
+    <input id="inCo" placeholder="Their company" aria-label="Prospect company" autocomplete="off">
+    <input id="inMe" placeholder="Your name" aria-label="Your name" autocomplete="off">
+  </div>
+  <button id="btnTune">Tune</button>
+  <button id="btnRef">Reference <kbd>R</kbd></button>
+  <button id="btnEnd" class="end">End call <kbd>E</kbd></button>
+</header>
+
+<main>
+  <section id="stage"></section>
+  <aside>
+    <div class="ogrid" id="ogrid"></div>
+    <div class="resp empty" id="resp"></div>
+  </aside>
+</main>
+
+<footer>
+  <span class="tone" id="tone"></span>
+  <span><kbd>→</kbd> next</span><span><kbd>←</kbd> back</span><span><kbd>1</kbd>–<kbd>0</kbd> objection</span><span><kbd>X</kbd> do not call</span><span><kbd>C</kbd> ok <kbd>U</kbd> unclear <kbd>D</kbd> DQ</span><span><kbd>Esc</kbd> close</span>
+</footer>
+
+<div class="ov" id="ovRef"><div class="card" id="refCard"></div></div>
+<div class="ov" id="ovEnd"><div class="card" style="width:min(620px,100%)">
+  <h2>How did the call end?</h2>
+  <div class="res" id="res"></div>
+  <p style="margin-top:.8em;color:var(--muted)">Saved on this computer only. Press <kbd>Esc</kbd> to cancel.</p>
+</div></div>
+<div class="ov" id="ovTune"><div class="card" style="width:min(760px,100%)">
+  <h2>Tune this script with your AI</h2>
+  <p style="color:var(--muted)">1. Say what to change, copy the prompt, paste it into ChatGPT / Claude / any AI. 2. Paste its answer below and apply. Saved on this computer only.</p>
+  <textarea id="tuneAsk" rows="2" placeholder="What should change? e.g. make the opener shorter and more casual" style="width:100%;margin:.6em 0 .3em"></textarea>
+  <button id="tuneCopy">Copy prompt</button>
+  <textarea id="tuneIn" rows="7" placeholder="Paste the AI's answer here" style="width:100%;margin:.8em 0 .3em"></textarea>
+  <button id="tuneApply">Apply</button> <button id="tuneReset">Reset to team version</button>
+  <p id="tuneMsg" style="margin-top:.6em"></p>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="clients/manifest.js"></script>
+<script src="pron.js"></script>
+<script src="pauses.js"></script>
+<script src="pronlib.js"></script>
+<script src="audio.js"></script>
+<script>
+const openerLive = n => [
+  { k: "say", t: "Is this {name}?" },
+  { k: "wait", t: "Wait for the yes." },
+  { k: "say", t: "Hey {name}, it’s {me} from **" + n + "**." },
+  { k: "ask", t: "I know I’m catching you out of the blue. Do you mind if I grab half a minute, tell you why I called, and you can tell me if it’s even in your world?" },
+  { k: "wait", t: "Stop. The ask is small. The pause shows you’re not afraid to lose them." }
+];
+let C = null, CUR = "", steps = [], qSteps = []; const ORIG = {};
+const KEYS = ["1","2","3","4","5","6","7","8","9","0"];
+const RESULTS = [["booked","Booked"],["dq","Disqualified"],["objection","Lost on an objection"],["hangup","Hung up / no interest"],["dnc","Do not contact"],["nopick","No answer / gatekeeper"]];
+const logKey = () => "callscript-log-" + C.slug;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const { nk, pronOf, hasName } = window.PL, SHEETN = window.PL.SHEET;
+const spkBtn = name => `<button class="spk" data-say="${esc(name)}" title="Hear “${esc(name)}”" aria-label="Hear ${esc(name)}">${SPK}</button>`;
+let playing = null;
+function speak(name, btn){
+  if (playing) { playing.pause(); playing = null; }
+  speechSynthesis && speechSynthesis.cancel();
+  const done = () => { if (btn) btn.classList.remove("on"); };
+  const file = (window.AUDIO || {})[nk(name)];
+  if (file) {
+    const a = playing = new Audio("audio/" + file); a.onended = a.onerror = done;
+    if (btn) btn.classList.add("on");
+    a.play().catch(done); return;
+  }
+  if (!("speechSynthesis" in window)) return alert("No audio for this name and this browser can't speak.");
+  const u = new SpeechSynthesisUtterance(window.PL.ttsText(name)); u.lang = "en-US"; u.rate = .85;
+  if (btn) { btn.classList.add("on"); u.onend = u.onerror = done; }
+  speechSynthesis.speak(u);
+}
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const S = { step: 0, ans: {}, obj: null, used: [], name: "", me: store.get("callscript-me", ""), refTab: 0 };
+
+const unesc = s => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const fill = t => esc(t)
+  .replace(/\*\*(.+?)\*\*/g, (m, t) => "<b>" + t + "</b>" + (hasName(unesc(t)) ? spkBtn(unesc(t)) : ""))
+  .replace(/\{name\}/g, () => `<span class="ph">${S.name ? esc(S.name) : "[Name]"}</span>`)
+  .replace(/\{co\}/g, () => `<span class="ph">${S.co ? esc(S.co) : "[Company]"}</span>`)
+  .replace(/\{me\}/g, () => `<span class="ph">${S.me ? esc(S.me) : "[Your name]"}</span>`);
+// pause cues, by rule: a question = stop; a number or bold name, or the end of a line = one pause; otherwise run on
+const CUE = { go: ["→", "keep going"], pause: ["‖ pause", "pause one beat"], stop: ["■ stop", "stop and let them answer"] };
+const cueHTML = k => `<span class="pc ${k}" role="img" aria-label="${CUE[k][1]}" title="${CUE[k][1]}">${CUE[k][0]}</span>`;
+const sentences = t => t.split(/(?<=[.?!]["”’]?)(?<!\b(?:e\.g|i\.e|vs|Mr|Ms|Dr|St)\.)\s+(?=["“‘'A-Z{*\[])/);
+const ACK = /^[“"]?(Fair|Good|Sure|Understood|Of course|No problem|Happy to|Makes sense|Fair enough|Fair question)[^.,]{0,12}\./i;  // acknowledge, breathe
+const isQ = t => /\?["”’*)]*$/.test(t);
+function cuesFor(t, end){
+  const s = sentences(t);
+  return s.map((x, k) => {
+    const last = k === s.length - 1;
+    const cue = isQ(x) && !(s[k + 1] && isQ(s[k + 1])) ? "stop" : last ? end : /\d|\*\*/.test(x) || ACK.test(x) ? "pause" : "go";
+    return [x, cue];
+  });
+}
+const BREATH = `<span class="br" role="img" aria-label="short breath" title="short breath">‖</span>`;
+const breathe = x => ((window.PAUSES || {})[x] || x).split("|").map(p => fill(p.trim())).join(" " + BREATH + " ");
+const paced = (t, end = "pause") => cuesFor(t, end).map(([x, c]) => breathe(x) + (c ? " " + cueHTML(c) : "")).join(" ");
+const LEGEND = `<div class="legend"><span>${BREATH} short breath</span><span>${cueHTML("go")} keep going</span><span>${cueHTML("pause")} one beat</span><span>${cueHTML("stop")} let them answer</span></div>`;
+const objById = id => id === "dnc" ? C.dnc : C.objections.find(o => o.id === id) || {label: id};
+const cur = () => steps[S.step];
+
+function go(i){ S.step = Math.max(0, Math.min(steps.length - 1, i)); render(); }
+
+function setAnswer(a){
+  const s = cur(); if (!s.q) return;
+  S.ans[s.id] = a;
+  if (a === "ok") { go(S.step + 1); return; }
+  render();
+}
+
+function openObj(id){ S.obj = S.obj === id ? null : id; if (S.obj && !S.used.includes(S.obj)) S.used.push(S.obj); renderObj(); }
+
+/* ---------- render ---------- */
+function renderHeader(){
+  const bp = pronOf(C.name), shown = bp ? bp.re : C.pron;
+  $("brand").innerHTML = `<span>${esc(C.name)}${spkBtn(C.name)}</span>${shown && nk(shown) !== nk(C.name) ? `<small class="rs">say “${esc(shown)}”${bp && SHEETN.has(bp.key) ? "" : " (guess)"}</small>` : ""}`;
+  $("tabs").innerHTML = C.phases.map(p => {
+    const first = steps.findIndex(s => s.phase === p.id);
+    return `<button data-go="${first}" class="${cur().phase === p.id ? "on" : ""}">${esc(p.label)}</button>`;
+  }).join("");
+  $("chips").innerHTML = qSteps.map(s => {
+    const a = S.ans[s.id] || "";
+    return `<span class="chip ${a} ${cur().id === s.id ? "cur" : ""}" title="${esc(s.title)}">${s.label}</span>`;
+  }).join("");
+  const dqs = qSteps.filter(s => S.ans[s.id] === "dq").map(s => s.label);
+  const v = $("verdict");
+  v.className = "verdict" + (dqs.length ? " dq" : "");
+  v.textContent = dqs.length ? "DQ " + dqs.join(", ") : (Object.values(S.ans).includes("ok") ? "Clean so far" : "");
+}
+
+function renderStage(){
+  const s = cur(), i = S.step;
+  let html = `<div class="stage-top"><h1>${esc(s.title)}</h1><span>${i + 1} / ${steps.length}</span></div><div class="body">`;
+  html += LEGEND;
+  if (s.q) html += questionHTML(s);
+  else {
+    html += s.lines.map((l, k) => {
+      if (l.k === "cue") return `<div class="cue">${fill(l.t)}</div>`;
+      if (l.k === "wait") return `<div class="wait">⏸ ${fill(l.t)}</div>`;
+      // a "wait" line right after already says to stop
+      return `<div class="${l.k === "ask" ? "say ask" : "say"}">${paced(l.t, (s.lines[k + 1] || {}).k === "wait" ? null : "pause")}</div>`;
+    }).join("");
+    if (s.guard) html += `<div class="guard">${fill(s.guard)}</div>`;
+    if (s.branches) html += `<div class="branches"><h2>If they say</h2>${s.branches.map(b =>
+      `<div class="branch"><b>${esc(b.when)}</b>${b.obj
+        ? `<button data-obj="${b.obj}">${esc(objById(b.obj).label)} →</button>`
+        : `<span>${fill(b.say)}</span>`}</div>`).join("")}</div>`;
+  }
+  html += `</div><div class="nav"><button data-go="${i - 1}" ${i === 0 ? "disabled" : ""}>← Back</button>
+    <div class="dots">${steps.map((x, k) => `<button class="dot ${k === i ? "on" : k < i ? "done" : ""}" data-go="${k}" title="${esc(x.title)}" aria-label="${esc(x.title)}"></button>`).join("")}</div>
+    <button class="next" data-go="${i + 1}" ${i === steps.length - 1 ? "disabled" : ""}>Next →</button></div>`;
+  $("stage").innerHTML = html;
+  $("tone").textContent = s.tone || (s.q ? "Ask it. Then stay quiet and listen. Real answer, or a brush-off?" : "");
+}
+
+function questionHTML(s){
+  const a = S.ans[s.id], late = !s.must;
+  const list = (cls, h, arr, f = fill) => arr && arr.length ? `<div class="sig ${cls}"><h3>${h}</h3><ul>${arr.map(x => `<li>${f(x)}</li>`).join("")}</ul></div>` : "";
+  const unclear = (s.unclear || []).map(u => `<b>${esc(u.when)}</b> → ${fill(u.say)}`);
+  const okItems = [...(s.ok || []), ...(s.maybe || []).map(m => "Maybe: " + m)];
+  const sigs = [list("ok", "Continue", okItems), list("un", "Unclear → ask", unclear, x => x), list("dq", "Disqualify", s.dq)]
+    .filter(Boolean).join("");
+  return `<span class="qtag ${late ? "late" : "must"}">${late ? "After booking" : "Must ask · before booking"}</span>
+    <div class="say ask qbig">“${paced(s.say, "stop")}”</div>
+    <div class="answers">
+      <button class="a-ok ${a === "ok" ? "picked" : ""}" data-ans="ok">Continue <kbd>C</kbd></button>
+      <button class="a-un ${a === "unclear" ? "picked" : ""}" data-ans="unclear">Unclear <kbd>U</kbd></button>
+      <button class="a-dq ${a === "dq" ? "picked" : ""}" data-ans="dq">DQ <kbd>D</kbd></button>
+    </div>
+    ${a === "dq" ? `<div class="exit">${s.must
+        ? `<b>Exit politely:</b> “${fill(C.exit.must)}” <button class="end" data-end="1">End call</button>`
+        : `<b>${fill(C.exit.late)}</b>`}</div>` : ""}
+    <div class="signals">${sigs}</div>
+    ${s.note ? `<div class="guard">${fill(s.note)}</div>` : ""}`;
+}
+
+function renderObj(){
+  $("ogrid").innerHTML = C.objections.map((o, k) =>
+    `<button class="ob ${S.obj === o.id ? "on" : ""}" data-obj="${o.id}"><kbd>${KEYS[k]}</kbd><span>${esc(o.label)}</span>${o.freq ? `<span class="f">${o.freq}×</span>` : ""}</button>`).join("")
+    + (C.dnc ? `<button class="ob dnc ${S.obj === "dnc" ? "on" : ""}" data-obj="dnc"><kbd>X</kbd><span>${esc(C.dnc.label)}</span></button>` : "");
+  const r = $("resp"), o = S.obj && objById(S.obj);
+  if (!C.objections.length && !C.dnc) { r.className = "resp empty"; r.innerHTML = "<b>No objection responses on the sheet for this client.</b>"; return; }
+  if (!o) {
+    r.className = "resp empty";
+    r.innerHTML = `<b>Press a number key or tap an objection.</b><ul>
+      <li>Two sentences, then ask the question back.</li><li>Stay calm. Don’t fold on the first refusal.</li>
+      <li>Book only a time they say. Never a callback from you.</li><li>Work email only, spell it back.</li></ul>`;
+    return;
+  }
+  if (o.id === "dnc") {
+    r.className = "resp dncr";
+    r.innerHTML = `<h2>${esc(o.label)}</h2><div class="said">${o.said.map(esc).join(" · ")}</div>
+      <div class="warn">${esc(o.warn)}</div><div class="say">“${esc(o.script)}”</div>
+      <button class="end" data-end="dnc">End call: do not contact</button>`;
+    return;
+  }
+  r.className = "resp";
+  r.innerHTML = `<h2>${esc(o.label)}</h2><div class="said">${o.said.map(esc).join(" · ")}</div>
+    <div class="lab">Say</div>${o.say.map(t => `<div class="say">${paced(t)}</div>`).join("")}
+    ${o.ask ? `<div class="lab">Then ask</div><div class="say ask">${paced(o.ask, "stop")}</div>` : ""}
+    ${o.note ? `<div class="note">${fill(o.note)}</div>` : ""}
+    ${o.back ? `<div class="back">↩ ${esc(o.back)}</div>` : ""}`;
+}
+
+function render(){ renderHeader(); renderStage(); renderObj(); }
+
+/* ---------- reference overlay ---------- */
+function refHTML(){
+  const tabs = [...C.ref, { label: "Say the names", names: true }, { label: "Call log", log: true }];
+  if (S.refTab >= tabs.length) S.refTab = 0;
+  const t = tabs[S.refTab];
+  const key = k => { const n = k.split(/ [·(–—:]| \/ |, /)[0]; return esc(k) + (hasName(n) ? spkBtn(n) : ""); };
+  const rows = a => a.map(([k, v]) => `<div class="row"><b>${key(k)}</b><span>${fill(v)}</span></div>`).join("");
+  let body = "";
+  if (t.log) body = logHTML();
+  else if (t.names) body = namesHTML();
+  else if (t.list) body = `<ul>${t.list.map(x => `<li>${fill(x)}</li>`).join("")}</ul>`;
+  else if (t.cols === 2) body = `<div class="grid2">${t.rows.map(([k, v]) => `<div class="row" style="grid-template-columns:1fr"><span><b>${esc(k)}</b> · ${fill(v)}</span></div>`).join("")}</div>`;
+  else body = rows(t.rows);
+  return `<div class="rtabs">${tabs.map((x, k) => `<button data-rtab="${k}" class="${S.refTab === k ? "on" : ""}">${esc(x.label)}</button>`).join("")}<button class="x" data-close="1">Close <kbd>Esc</kbd></button></div>${body}`;
+}
+
+function namesHTML(){
+  const seen = new Map(), add = n => { n = n.trim().replace(/[.,:;]+$/, ""); if (n && hasName(n) && !seen.has(nk(n))) seen.set(nk(n), n); };
+  add(C.name);
+  for (const s of C.steps) if (s.id === "pitch") for (const l of s.lines) for (const m of l.t.matchAll(/\*\*(.+?)\*\*/g)) add(m[1]);
+  for (const t of C.ref) if (t.rows && /proof|rival|compet|vs/i.test(t.label)) for (const r of t.rows) add(r[0].split(/ [·(–—:]| \/ |, /)[0]);
+  const items = [...seen.values()].map(n => { const p = pronOf(n); return `<div>${spkBtn(n)}<b>${esc(n)}</b>${p ? `<span class="rs">${esc(p.re)}${SHEETN.has(p.key) ? " (from sheet)" : ""}</span>` : ""}</div>`; });
+  return `<p style="color:var(--muted);margin-bottom:.6em">Respellings are best guesses, not verified, except those marked “from sheet”. Names with no respelling are spoken as written.</p><div class="nm">${items.join("")}</div>`;
+}
+
+function logHTML(){
+  const log = store.get(logKey(), []);
+  if (!log.length) return `<p style="color:var(--muted)">No calls logged yet. Press <kbd>E</kbd> at the end of each call.</p>`;
+  const count = (arr) => arr.reduce((m, x) => (m[x] = (m[x] || 0) + 1, m), {});
+  const top = (m, n = 5) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${esc(k)} (${v})`).join(", ") || "none";
+  const res = count(log.map(l => l.result)), booked = res.booked || 0;
+  const lostAt = count(log.filter(l => l.result !== "booked").map(l => l.stepTitle));
+  const objs = count(log.flatMap(l => l.objs.map(id => (objById(id) || {}).label || id)));
+  return `<div class="stat"><div><b>${log.length}</b>calls</div><div><b>${booked}</b>booked</div><div><b>${(100 * booked / log.length).toFixed(0)}%</b>book rate</div></div>
+    <div class="row"><b>Results</b><span>${Object.entries(res).map(([k, v]) => `${esc((RESULTS.find(r => r[0] === k) || [k, k])[1])}: ${v}`).join(" · ")}</span></div>
+    <div class="row"><b>Calls ended at</b><span>${top(lostAt)}</span></div>
+    <div class="row"><b>Objections hit</b><span>${top(objs)}</span></div>
+    <p style="margin-top:.8em"><button data-clearlog="1">Clear log</button></p>`;
+}
+
+function showRef(on = true){ $("ovRef").classList.toggle("show", on); if (on) $("refCard").innerHTML = refHTML(); }
+function showEnd(on = true){ $("ovEnd").classList.toggle("show", on); if (on) $("res").innerHTML = RESULTS.map(([k, l]) => `<button class="${k === "booked" ? "booked" : ""}" data-result="${k}">${l}</button>`).join(""); }
+
+function saveCall(result){
+  const log = store.get(logKey(), []);
+  log.push({ t: new Date().toISOString(), result, step: cur().id, stepTitle: cur().title, objs: S.used, ans: S.ans });
+  store.set(logKey(), log);
+  S.step = 0; S.ans = {}; S.obj = null; S.used = []; S.name = ""; S.co = ""; $("inName").value = ""; $("inCo").value = "";
+  showEnd(false); render();
+  const t = $("toast"); t.textContent = "Saved · ready for next call"; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.say) return speak(t.dataset.say, t);
+  if (t.dataset.go != null) return go(+t.dataset.go);
+  if (t.dataset.ans) return setAnswer(t.dataset.ans);
+  if (t.dataset.obj) return openObj(t.dataset.obj);
+  if (t.dataset.end) return showEnd();
+  if (t.dataset.result) return saveCall(t.dataset.result);
+  if (t.dataset.rtab) { S.refTab = +t.dataset.rtab; return showRef(); }
+  if (t.dataset.close) return showRef(false);
+  if (t.dataset.clearlog) { if (confirm("Clear all logged calls?")) { store.set(logKey(), []); showRef(); } }
+});
+$("btnRef").onclick = () => showRef();
+// Tune: copy a prompt with this client's data, paste the AI's JSON back; saved per browser as an override
+const RULES = `Rules: return ONLY the full JSON object (no commentary, no code fences), same keys and structure. Keep every step id, question label (Q1...), objection id, "slug" and the "dnc.script" text exactly as is. Line kinds stay say|ask|cue|wait. Keep placeholders {name}, {me}, [Day], [Time] and **bold**. Don't invent facts, numbers or customers that aren't already in the data. Spoken lines stay short and calm, never needy.`;
+const msg = (t, bad) => { $("tuneMsg").textContent = t; $("tuneMsg").style.color = bad ? "var(--bad, #ff6b6b)" : "var(--ok)"; };
+$("btnTune").onclick = () => { $("ovTune").classList.add("show"); msg(store.get("callscript-ovr-" + CUR, null) ? "You are using your own tuned version." : "You are using the team version."); };
+$("tuneCopy").onclick = async () => {
+  const ask = $("tuneAsk").value.trim() || "(no change requested: just tidy the wording)";
+  const p = `You are editing a cold-call script used live by a sales rep. Change request: ${ask}\n\n${RULES}\n\nCURRENT SCRIPT JSON:\n${JSON.stringify(C, null, 1)}`;
+  try { await navigator.clipboard.writeText(p); msg("Prompt copied. Paste it into your AI."); } catch { $("tuneIn").value = p; msg("Copy blocked: the prompt is in the box below, select and copy it.", true); }
+};
+$("tuneApply").onclick = () => {
+  let n; try { n = JSON.parse($("tuneIn").value.trim().replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch { return msg("That isn't valid JSON. Ask the AI to return only the JSON.", true); }
+  const o = ORIG[CUR], ids = a => (a || []).map(x => x.id).join();
+  const err = n.slug !== o.slug ? "slug changed" : ids(n.steps) !== ids(o.steps) ? "step ids changed" : ids(n.objections) !== ids(o.objections) ? "objection ids changed"
+    : (n.dnc && n.dnc.script) !== (o.dnc && o.dnc.script) ? "do-not-call script changed"
+    : n.steps.some(s => !s.q && !(s.lines || []).every(l => ["say", "ask", "cue", "wait"].includes(l.k) && l.t)) ? "bad line kind"
+    : n.steps.some(s => s.q && (!s.say || typeof s.must !== "boolean")) ? "question missing say/must"
+    : n.objections.some(x => !x.label || !Array.isArray(x.say)) ? "objection missing label/say" : !Array.isArray(n.ref) ? "ref missing" : "";
+  if (err) return msg("Not applied: " + err + ". Ask the AI to keep the structure.", true);
+  store.set("callscript-ovr-" + CUR, n); $("ovTune").classList.remove("show"); loadClient(CUR);
+};
+$("tuneReset").onclick = () => { try { localStorage.removeItem("callscript-ovr-" + CUR); } catch {} $("ovTune").classList.remove("show"); loadClient(CUR); };
+$("btnEnd").onclick = () => showEnd();
+$("inCo").oninput = e => { S.co = e.target.value.trim(); renderStage(); renderObj(); };
+$("inName").oninput = e => { S.name = e.target.value.trim(); renderStage(); renderObj(); };
+$("inMe").oninput = e => { S.me = e.target.value.trim(); store.set("callscript-me", S.me); renderStage(); renderObj(); };
+$("inMe").value = S.me;
+for (const id of ["ovRef", "ovEnd", "ovTune"]) $(id).addEventListener("click", e => { if (e.target.id === id) $(id).classList.remove("show"); });
+
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.matches("input,textarea")) { if (e.key === "Escape") e.target.blur(); return; }
+  const k = e.key.toLowerCase();
+  if (k === "escape") { if (document.querySelector(".ov.show")) { showRef(false); showEnd(false); $("ovTune").classList.remove("show"); } else { S.obj = null; renderObj(); } return; }
+  if (document.querySelector(".ov.show")) return;
+  if (k === "arrowright" || k === " ") { e.preventDefault(); go(S.step + 1); }
+  else if (k === "arrowleft") go(S.step - 1);
+  else if (KEYS.includes(k)) { const o = C.objections[KEYS.indexOf(k)]; if (o) openObj(o.id); }
+  else if (k === "x") { if (C.dnc) openObj("dnc"); }
+  else if (k === "c") setAnswer("ok");
+  else if (k === "u") setAnswer("unclear");
+  else if (k === "d") setAnswer("dq");
+  else if (k === "e") showEnd();
+  else if (k === "r") showRef();
+  else if (k === "/") { e.preventDefault(); $("picker").focus(); }
+});
+
+function loadClient(slug){
+  const done = () => {
+    if (!ORIG[slug]) window.CLIENTS[slug].steps[0].lines = openerLive(window.CLIENTS[slug].name).map(l => ({ ...l })); // one opener for every client
+    ORIG[slug] = ORIG[slug] || JSON.parse(JSON.stringify(window.CLIENTS[slug]));
+    C = store.get("callscript-ovr-" + slug, null) || ORIG[slug]; CUR = slug; steps = C.steps; qSteps = steps.filter(s => s.q);
+    Object.assign(S, { step: 0, ans: {}, obj: null, used: [], name: "", co: "" }); $("inName").value = ""; $("inCo").value = "";
+    $("picker").value = C.name; document.title = C.name + " · call script";
+    store.set("callscript-last", slug); history.replaceState(null, "", "#" + slug);
+    showRef(false); showEnd(false); render();
+  };
+  if (window.CLIENTS && window.CLIENTS[slug]) return done();
+  const el = document.createElement("script"); el.src = `clients/${slug}.js?v=${Date.now()}`; el.onload = done;
+  el.onerror = () => alert("Could not load client: " + slug); document.head.appendChild(el);
+}
+$("clientList").innerHTML = MANIFEST.map(([, n]) => `<option value="${esc(n)}">`).join("");
+$("picker").addEventListener("change", e => { const m = MANIFEST.find(([, n]) => n.toLowerCase() === e.target.value.trim().toLowerCase()); if (m) { loadClient(m[0]); e.target.blur(); } });
+$("picker").addEventListener("focus", e => e.target.select());
+const want = location.hash.slice(1) || store.get("callscript-last", "draftaid");
+loadClient(MANIFEST.some(([s]) => s === want) ? want : "draftaid");
+</script>
+</body>
+</html>

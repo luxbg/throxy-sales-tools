@@ -1,0 +1,7 @@
+{
+ "engine": "c180",
+ "repo": "nvidia/canary-180m-flash",
+ "load_s": 329.2,
+ "device": "cpu",
+ "peak_rss_mb": 1872
+}

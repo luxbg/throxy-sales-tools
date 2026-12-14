@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. The state is the FIRST few seconds after the callee's side picked up, transcribed by a fast speech recognizer, any language. The recognizer often drops question marks and negations ('can't' becomes 'can'), mishears words ('Mobilbox' becomes 'movie box', 'combox' becomes 'combo'), and recordings are often cut in mid-sentence because audio starts late. Key idea: a live human STARTS a call, a recording is usually already IN THE MIDDLE of something. Humans open with a greeting, their name, 'speaking', 'yes?' or 'who is this?'. Nobody live opens with 'take your call', 'forwarded to', 'the person you are trying to reach', 'is not available' or a sentence fragment that continues earlier speech. Judge what the words most likely were, not their literal spelling. Who answered?",
+  "criteria": {
+   "human": "The call starts with a greeting or self-introduction and nothing recording-like: 'Hello', 'Hello. Hello.', 'Hi there', 'Hello, hi', 'Bonjour', 'Hallo, ja', 'Hi. Hi. Ja', 'Yes?', 'X speaking', 'Ja, dat is Jan', or asking who is calling or what it is about. A greeting repeated or still unanswered counts as human: recordings don't say hello twice. A live person may also be mid-conversation with the caller.",
+   "voicemail": "A recorded greeting, mailbox or carrier message in any language, including when it starts mid-sentence or the recognizer garbled it: can't take / take your call, not available, leave a message, after the tone, forwarded to voicemail / weitergeleitet / doorgeschakeld, Mobilbox, combox, messagerie, buzón, segreteria, telefonsvarer, 'the person you are calling', 'you have reached', 'Hi, it's Mark, I'll call you back'.",
+   "call_screener": "An automated assistant screening the call: asks the caller to say or record their name or the reason for calling, in any language: 'what is your name', '¿Cuál es tu nombre?', 'quel est le nom', 'record your name and reason for calling', 'I'm an AI assistant', 'recorded line', Google Call Assist.",
+   "phone_menu": "An automated company menu: thanks for calling <company>, press 1, say an option, please hold, menu options have changed.",
+   "unclear": "Nothing usable yet: silence, a single word or fragment that is neither a greeting nor recording-like ('The.', 'He is new to see.'), or a greeting immediately followed by words that could start a recording ('Hi. If you')."
+  }
+ }
+}

@@ -1,0 +1,7 @@
+{
+ "engine": "v3_x_ref",
+ "repo": "mlx-community/whisper-large-v3-mlx",
+ "load_s": 1.1,
+ "peak_rss_mb": 1078,
+ "mlx_peak_mb": 3754
+}

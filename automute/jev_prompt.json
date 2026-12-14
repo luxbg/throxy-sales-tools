@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call, the callee's line only. State = acoustic measurements (no words) of the audio from 1 s before pickup until now: voice-activity segments, a first-turn summary, levels, pitch, pure-tone detector and an audio answering-machine model. A live person says one short greeting (under ~1 s, e.g. 'Hello?') or nothing, then WAITS in silence for the caller; after that pause, any later speech is the person talking to the caller and the call stays human. Recordings (voicemail greetings, carrier messages, call screeners, company menus) start at once, often already before pickup, and keep talking in long runs with only short breaths (under ~0.6 s) between phrases. The answering-machine model is a weak hint below 0.98 (it is often wrong on short clips and on people); pure tones under 500 Hz are weak hints too. Who answered?",
+  "criteria": {
+   "human": "First turn of about 1 s or less followed by a pause of 0.8 s or more (whether or not more speech came after), or short bursts separated by long gaps ('Hello? ... Hello?'). Silence after a short greeting is the strongest human sign.",
+   "voicemail": "First turn of 1.5 s or more of near-continuous speech (only short gaps), often starting before pickup and still going; may end with a pure tone (the beep).",
+   "call_screener": "First turn of 1.5 s or more of steady speech right at pickup. Hard to tell from voicemail without words.",
+   "phone_menu": "Long continuous speech, often quieter or with music, several phrases with short gaps, sometimes tones.",
+   "unclear": "Too little audio yet: no speech so far, or a first turn that is still short and still going, so it cannot yet be told whether it stops (person) or runs on (recording)."
+  }
+ }
+}

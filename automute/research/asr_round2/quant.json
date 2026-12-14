@@ -1,0 +1,29 @@
+{
+ "v3 fp16": {
+  "short_p50": 901,
+  "short_p95": 1056,
+  "long_p50": 920,
+  "long_p95": 1915,
+  "cer_mean": 0.139,
+  "n_ref": 89
+ },
+ "v3 8-bit": {
+  "short_p50": 895,
+  "short_p95": 1015,
+  "long_p50": 900,
+  "long_p95": 1856,
+  "cer_mean": 0.143,
+  "n_ref": 89
+ },
+ "v3 4-bit": {
+  "short_p50": 849,
+  "short_p95": 936,
+  "long_p50": 860,
+  "long_p95": 1759,
+  "cer_mean": 0.14,
+  "n_ref": 89
+ },
+ "turbo 4-bit": {
+  "error": "[load_npz] Input must be a zip file or a file-like object that can be opened with zipfile.ZipFile"
+ }
+}

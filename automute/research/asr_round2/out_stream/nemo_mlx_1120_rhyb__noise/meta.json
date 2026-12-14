@@ -1,0 +1,13 @@
+{
+ "engine": "nemo_mlx_1120_rhyb__noise",
+ "repo": "mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit",
+ "chunk_ms": 160,
+ "delay_ms": 1120,
+ "hop_ms": 250,
+ "mode": "rhyb",
+ "load_s": 1.0,
+ "step_ms_p50": 0.4,
+ "step_ms_p95": 57.5,
+ "peak_rss_mb": 937,
+ "mlx_peak_mb": 946
+}

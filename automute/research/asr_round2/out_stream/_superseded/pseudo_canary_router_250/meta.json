@@ -1,0 +1,13 @@
+{
+ "engine": "pseudo_canary_router_250",
+ "repo": "Mediform/canary-1b-v2-mlx-q8",
+ "chunk_ms": 160,
+ "delay_ms": null,
+ "hop_ms": 250,
+ "mode": "router",
+ "load_s": 1.6,
+ "step_ms_p50": 54.3,
+ "step_ms_p95": 119.2,
+ "peak_rss_mb": 1295,
+ "mlx_peak_mb": 1334
+}

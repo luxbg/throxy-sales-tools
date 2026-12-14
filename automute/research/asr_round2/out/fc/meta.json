@@ -1,0 +1,7 @@
+{
+ "engine": "fc",
+ "repo": "stt_multilingual_fastconformer_hybrid_large_pc",
+ "load_s": 15.4,
+ "device": "cpu",
+ "peak_rss_mb": 1545
+}

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Automute",
+  "version": "0.1",
+  "description": "Mutes the dialer tab's call audio until a human answers.",
+  "permissions": ["tabCapture", "offscreen", "storage", "contextMenus", "activeTab"],
+  "background": {"service_worker": "bg.js"},
+  "action": {"default_title": "Automute: start on this dialer tab"},
+  "content_scripts": [
+    {"matches": ["https://app.maestro.throxy.com/*"], "js": ["content.js"]},
+    {"matches": ["https://app.maestro.throxy.com/*"], "js": ["mic.js"], "run_at": "document_start", "world": "MAIN"}
+  ],
+  "commands": {
+    "_execute_action": {"suggested_key": {"default": "Alt+Shift+A"}},
+    "toggle": {"suggested_key": {"default": "Alt+Shift+M"}, "description": "Turn automute on/off"}
+  }
+}

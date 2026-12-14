@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach card ideas</title>
+<meta name="claude:search" content="Clickable mock of four layouts for a live sales call coach panel, played against a made-up phone call. Switch tabs, start the fake call and use arrow or number keys to flip between reply cards. Includes a recommendation.">
+<style>
+:root{--bg:#f3f4f7;--panel:#fff;--panel2:#f0f2f6;--line:#d9dde5;--ink:#14171d;--muted:#5d6675;--accent:#1f5fd6;--accent-bg:rgba(31,95,214,.09);--ok:#15803d;--ok-bg:rgba(21,128,61,.09);--dq:#c62828;--dq-bg:rgba(198,40,40,.08);--cue:#a15c00;--cue-bg:rgba(161,92,0,.09);--on-accent:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1014;--panel:#161920;--panel2:#1d212a;--line:#2a2f3a;--ink:#eef1f6;--muted:#98a1b0;--accent:#6ea8ff;--accent-bg:rgba(110,168,255,.12);--ok:#4ade80;--ok-bg:rgba(74,222,128,.10);--dq:#f87171;--dq-bg:rgba(248,113,113,.11);--cue:#fbbf24;--cue-bg:rgba(251,191,36,.10);--on-accent:#06121f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1014;--panel:#161920;--panel2:#1d212a;--line:#2a2f3a;--ink:#eef1f6;--muted:#98a1b0;--accent:#6ea8ff;--accent-bg:rgba(110,168,255,.12);--ok:#4ade80;--ok-bg:rgba(74,222,128,.10);--dq:#f87171;--dq-bg:rgba(248,113,113,.11);--cue:#fbbf24;--cue-bg:rgba(251,191,36,.10);--on-accent:#06121f;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.38 system-ui,-apple-system,sans-serif;padding:14px 16px;max-width:980px;margin:auto}
+button,select{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:.3em .7em;cursor:pointer}
+button.on{border-color:var(--accent);background:var(--accent-bg)}
+kbd{font:600 .75em ui-monospace,Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:.05em .4em;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.muted{color:var(--muted);font-size:.82em}
+#about{min-height:4.2em;margin-bottom:8px;font-size:.88em}
+#call{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:10px;min-height:3.4em;font-size:.85em}
+#heard{color:var(--muted)}
+#rec{border-left:4px solid var(--accent);background:var(--accent-bg);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:.88em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#stage{height:470px;position:relative}
+.col{display:flex;flex-direction:column;gap:8px;height:100%}
+.card{--v:var(--ok);--vbg:var(--ok-bg);border:2px solid var(--v);background:var(--vbg);border-radius:14px;padding:12px 16px;overflow:auto}
+.FLAG{--v:var(--cue);--vbg:var(--cue-bg)}.DQ{--v:var(--dq);--vbg:var(--dq-bg)}.KEEP{--v:var(--ok);--vbg:var(--ok-bg)}
+.v{display:flex;justify-content:space-between;gap:8px;font-size:.7em;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--v)}
+.say{font-size:1.45em;font-weight:700;margin-top:6px}
+.mean{margin-top:8px;font-size:.82em;color:var(--muted)}
+.warn{color:var(--cue);font-size:.8em;font-weight:700;margin-top:6px}
+.idle{border:1px dashed var(--line);border-radius:14px;padding:16px;color:var(--muted)}
+.fixed{height:300px;flex:none}
+.bar{--v:var(--line);--vbg:var(--panel);height:58px;flex:none;border:2px solid var(--v);background:var(--vbg);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;width:100%;text-align:left}
+.ping{animation:ping .7s ease-in-out 3}
+@keyframes ping{50%{box-shadow:0 0 0 4px var(--v)}}
+@media (prefers-reduced-motion:reduce){.ping{animation:none}}
+.chips{display:flex;gap:5px;flex-wrap:wrap;font-size:.8em}
+.chips button{--v:var(--ok);border-left:5px solid var(--v)}
+.chips .FLAG{--v:var(--cue)}.chips .DQ{--v:var(--dq)}
+/* feed */
+#feed{height:100%;overflow:auto;display:flex;flex-direction:column;gap:8px;overflow-anchor:none}
+#feed .card{flex:none;opacity:.55;cursor:pointer}
+#feed .card .say{font-size:1.05em}
+#feed .card.cur{opacity:1}#feed .card.cur .say{font-size:1.35em}
+#pill{position:absolute;bottom:8px;right:14px;background:var(--accent);color:var(--on-accent);font-weight:800;border:0}
+/* teleprompter */
+.tp{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;height:100%}
+.tp .card .say{font-size:2em;line-height:1.28}
+.stack{display:flex;flex-direction:column;gap:6px}
+.stack button{--v:var(--ok);--vbg:var(--ok-bg);height:62px;text-align:left;font-size:.8em;border-left:6px solid var(--v);overflow:hidden}
+.stack .FLAG{--v:var(--cue)}.stack .DQ{--v:var(--dq)}
+@media (max-width:640px){.tp{grid-template-columns:1fr;grid-template-rows:1fr auto}.stack{flex-direction:row;overflow-x:auto}.stack button{min-width:130px}}
+</style>
+</head>
+<body>
+<div id="rec"><b>Recommended: A · Hold + Next.</b> Text you have seen never changes or vanishes, a better reply waits in the Next bar, and the card keeps its height. Show the first card as soon as it is ready. Choose A, B, C or D.</div>
+<div class="row" id="modes" role="group" aria-label="Layout"></div>
+<div id="about"></div>
+<div class="row">
+  <button id="play">▶ Start fake call</button>
+  <button id="step">Next event ›</button>
+  <label class="muted">Speed <select id="speed"><option value="1">real</option><option value="0.5">slow</option><option value="2">fast</option></select></label>
+  <label class="muted" id="whenWrap">First card <select id="when"><option value="early">as soon as ready</option><option value="stop">after they stop talking</option></select></label>
+</div>
+<div id="call"><div id="heard">Press start. The fake call is made up (fictional product, no client data). No audio.</div><div class="muted" id="note"></div></div>
+<div id="stage"></div>
+<div id="live" aria-live="polite" style="position:absolute;left:-999em"></div>
+
+<script>
+const MODES = {
+  today: ["Today", "What the panel does now. Watch card 1 get rewritten, then one vanish, while they are still talking. Keys: <kbd>[</kbd> <kbd>]</kbd> <kbd>N</kbd>"],
+  hold: ["A · Hold + Next", "One card, frozen. Anything newer waits in a bar under it. <kbd>↓</kbd> take newest, <kbd>↑</kbd> back. Nothing moves until you press."],
+  feed: ["B · Running list", "New cards are added at the bottom; old text never changes or moves while you read. <kbd>↓</kbd> next card, <kbd>↑</kbd> previous, <kbd>N</kbd> newest."],
+  prompt: ["C · Big line + stack", "One huge line. Other replies stack on the side, newest on top: <kbd>1</kbd>–<kbd>4</kbd> picks one. <kbd>↓</kbd> newest."],
+  auto: ["D · Hands-free", "Swaps by itself, only after they stop AND you are quiet. Hold <kbd>Space</kbd> or press Hold to pin. Breaks your “only I change it” rule."]
+};
+const c = (id, turn, verdict, topic, say, meaning, source) => ({id, turn, verdict, topic, say, meaning, source});
+// [ms, event]. ids/updates/retract follow what coach.js emits today
+const CALL = [
+  [500,  {t:"heard", who:"them", text:"look we have been thinking"}],
+  [3000, {t:"card", card:c(1,1,"KEEP","Thinking about it","“Glad you’ve looked at it. What started that?”","They have some interest.","AI")}],
+  [3400, {t:"heard", who:"them", text:"look we have been thinking about this but our team"}],
+  [5600, {t:"heard", who:"them", text:"look we have been thinking about this but our team is stretched really thin", final:true}],
+  [6500, {t:"card", card:c(1,1,"KEEP","Team stretched","“That’s exactly why teams talk to us: less manual work, not another project. Worth twenty minutes Thursday?”","They fear extra workload.","AI")}],
+  [9500, {t:"heard", who:"me", text:"that is exactly why teams talk to us"}],
+  [14000,{t:"heard", who:"them", text:"honestly that is low on our list"}],
+  [14200,{t:"card", card:c(2,2,"KEEP","Low on list","“Fair enough. What sits above it for you today?”","Soft brush-off, not a no.","script")}],
+  [15800,{t:"heard", who:"them", text:"well it matters only not before spring"}],
+  [15900,{t:"retract", id:2}],
+  [19000,{t:"heard", who:"them", text:"well it matters only not before spring spending is frozen", final:true}],
+  [21500,{t:"card", card:c(3,2,"KEEP","Next quarter","“Makes sense. Meeting early gets you ready for when spending reopens. Does Tuesday morning work?”","Timing and budget, still interested.","AI")}],
+  [27000,{t:"heard", who:"them", text:"my boss decides this stuff anyway", final:true}],
+  [27200,{t:"card", card:c(4,3,"FLAG","Boss decides","“No problem. Shall we find a time that suits you and them?”","They may not be the buyer. Get the boss in.","script")}],
+  [34000,{t:"heard", who:"them", text:"maybe so how pricey is this", final:true}],
+  [37500,{t:"card", card:c(5,4,"KEEP","Price","“It varies by team, and we’d size it together. Tuesday at ten, your boss too?”","Buying signal. Ask for the meeting.","AI")}],
+];
+
+let mode = "today", n = 0, timers = [], playing = false;
+let cards, at, talking, meTalking, held, lastFinal, pinned;
+const $ = id => document.getElementById(id);
+const cur = () => cards.find(x => x.key === at);
+const newest = () => cards[cards.length - 1];
+
+function reset(){
+  timers.forEach(clearTimeout); timers = []; playing = false; n = 0;
+  cards = []; at = null; talking = meTalking = held = pinned = false; lastFinal = 0;
+  $("heard").textContent = "Press start. The fake call is made up (fictional product, no client data). No audio.";
+  $("note").textContent = ""; $("play").textContent = "▶ Start fake call";
+  $("stage").innerHTML = ""; render();
+}
+
+function show(key){
+  const x = cards.find(y => y.key === key);
+  if (!x) return;
+  at = key; x.seen = true; x.fresh = false; render();
+}
+
+function alertNew(x){ $("live").textContent = `New reply: ${x.topic}`; }
+
+// new rules (all options but Today): shown text never changes, shown cards never vanish
+function add(e){
+  if (e.t === "retract") {
+    if (mode === "today") {
+      const i = cards.findIndex(x => x.id === e.id), a = cards.findIndex(x => x.key === at);
+      if (i < 0) return "";
+      cards.splice(i, 1); if (i <= a) at = (cards[Math.max(0, a - 1)] || {}).key ?? null;
+      render(); return "Engine retracted a card: it vanishes.";
+    }
+    const x = cards.find(y => y.id === e.id);
+    if (!x) return "";
+    if (x.seen || mode === "feed") x.stale = true; else cards.splice(cards.indexOf(x), 1);
+    render(); return "Retract: a card you have seen stays, marked “may not fit”. Unseen ones just drop.";
+  }
+  const same = cards.find(x => x.id === e.card.id);
+  const x = {...e.card, key: `${e.card.id}.${n}`, fresh: true};
+  let note = "";
+  if (same && mode === "today") { Object.assign(same, x, {key: same.key, fresh: same.fresh}); render(); return "Same card id: text rewritten in place."; }
+  if (same && !same.seen && mode !== "feed") { cards[cards.indexOf(same)] = x; note = "Better reply replaced an unseen card, silently safe."; }
+  else { if (same) { x.better = true; note = "Better reply for the same sentence: added as a NEW card, old one untouched."; } cards.push(x); }
+  alertNew(x);
+  if (at == null) { x.seen = true; x.fresh = false; at = x.key; }
+  render(x.key);
+  return note;
+}
+
+let waiting = [];
+function run(e){
+  let note = "";
+  if (e.t === "heard") {
+    const me = e.who === "me";
+    $("heard").textContent = (me ? "You: " : "Them: ") + e.text + (e.final || me ? "" : " …");
+    meTalking = me; talking = !me && !e.final;
+    if (e.final) lastFinal = Date.now();
+    if (me) timers.push(setTimeout(() => { meTalking = false; autoSwap(); }, 3000 / +$("speed").value));
+    if (!talking && waiting.length) { waiting.splice(0).forEach(w => note = add(w) || note); note ||= "They stopped: held cards released."; }
+    if (!talking) autoSwap(); else render();
+  } else if (talking && $("when").value === "stop" && mode !== "today") {
+    waiting.push(e); note = "Card is ready, held until they stop talking.";
+  } else { note = add(e); autoSwap(); }
+  $("note").textContent = note;
+}
+
+function autoSwap(){
+  if (mode !== "auto" || talking || meTalking || held || pinned) return render();
+  const x = newest();
+  if (x && x.fresh) show(x.key); else render();
+}
+
+function next(){ if (n < CALL.length) { run(CALL[n][1]); n++; } }
+function play(){
+  if (playing || n >= CALL.length) reset();
+  playing = true; $("play").textContent = "↺ Restart";
+  const from = n ? CALL[n - 1][0] : 0;
+  CALL.slice(n).forEach(([ms]) => timers.push(setTimeout(next, (ms - from) / +$("speed").value)));
+}
+
+const body = x => `<div class="v"><span>${x.verdict === "DQ" ? "Disqualify" : x.verdict === "FLAG" ? "Flag it" : "Keep going"} · ${x.topic}${x.better ? " · better version" : ""}</span><span>${x.source}</span></div>
+  <div class="say">${x.say}</div><div class="mean">${x.meaning}</div>${x.stale ? '<div class="warn">⚠ they went on: may not fit</div>' : ""}`;
+const card = (x, cls = "") => x ? `<div class="card ${x.verdict} ${cls}">${body(x)}</div>` : `<div class="idle ${cls}">Replies show here.</div>`;
+const chips = () => `<div class="chips">${cards.map((x, i) => `<button class="${x.verdict} ${x.key === at ? "on" : ""}" data-key="${x.key}">${x.fresh ? "NEW " : ""}${x.topic}</button>`).join("")}</div>`;
+
+function render(added){
+  const s = $("stage"), x = cur(), i = cards.indexOf(x);
+  if (mode === "today") s.innerHTML = `<div class="col">${card(x)}${chips()}<div class="idle">Rest of dashboard (jumps with card height)</div></div>`;
+  else if (mode === "hold" || mode === "auto") {
+    const wait = cards.slice(i + 1).filter(y => y.fresh), w = wait[wait.length - 1];
+    s.innerHTML = `<div class="col">${card(x, "fixed")}
+      <button class="bar ${w ? w.verdict : ""} ${added && w ? "ping" : ""}" ${w ? `data-key="${w.key}"` : ""}>
+        <span>${w ? `<b>NEXT${wait.length > 1 ? ` (+${wait.length - 1})` : ""}:</b> ${w.topic}` : "nothing new"}</span>
+        <span class="muted">${w ? (mode === "auto" ? "swaps when quiet" : "<kbd>↓</kbd>") : ""}</span></button>
+      ${mode === "auto" ? `<div class="row"><button id="pin" class="${pinned ? "on" : ""}">${pinned ? "Pinned: click to release" : "Hold this card"}</button></div>` : ""}${chips()}</div>`;
+  } else if (mode === "feed") {
+    let f = $("feed");
+    if (!f) { s.innerHTML = '<div id="feed"></div><button id="pill" hidden></button>'; f = $("feed"); }
+    // append/patch only, so the scroll position is never touched by incoming cards
+    cards.forEach(y => {
+      let el = f.querySelector(`[data-key="${y.key}"]`);
+      if (!el) { el = document.createElement("div"); el.dataset.key = y.key; el.tabIndex = 0; f.appendChild(el); }
+      el.className = `card ${y.verdict} ${y.key === at ? "cur" : ""} ${y.key === added && y.key !== at ? "ping" : ""}`;
+      el.innerHTML = body(y);
+    });
+    const un = cards.filter(y => y.fresh).length;
+    $("pill").hidden = !un; $("pill").textContent = `↓ ${un} new`;
+  } else {
+    const rest = cards.filter(y => y.key !== at).reverse().slice(0, 4);
+    s.innerHTML = `<div class="tp">${card(x)}<div class="stack">${rest.map((y, k) => `<button class="${y.verdict} ${added === y.key ? "ping" : ""}" data-key="${y.key}"><kbd>${k + 1}</kbd> ${y.fresh ? "<b>NEW</b> " : ""}${y.topic}</button>`).join("")}</div></div>`;
+  }
+}
+
+function go(key){
+  show(key);
+  if (mode === "feed") $("feed").querySelector(`[data-key="${key}"]`)?.scrollIntoView({block:"nearest"});
+}
+function setMode(m){
+  mode = m;
+  $("modes").innerHTML = Object.entries(MODES).map(([k, [l]]) => `<button data-mode="${k}" class="${k === m ? "on" : ""}" aria-pressed="${k === m}">${l}</button>`).join("");
+  $("about").innerHTML = MODES[m][1];
+  $("whenWrap").style.visibility = m === "today" ? "hidden" : "visible";
+  waiting = []; reset();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button,[data-key]"); if (!b) return;
+  if (b.dataset.mode) setMode(b.dataset.mode);
+  else if (b.dataset.key) go(b.dataset.key);
+  else if (b.id === "play") { waiting = []; play(); }
+  else if (b.id === "step") { timers.forEach(clearTimeout); timers = []; playing = false; next(); }
+  else if (b.id === "pill") go(newest().key);
+  else if (b.id === "pin") { pinned = !pinned; autoSwap(); }
+  b.blur?.();
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches("select")) return;
+  const i = cards.indexOf(cur()), k = e.key.toLowerCase();
+  const to = x => x && go(x.key);
+  if (k === " " && mode === "auto") { held = true; e.preventDefault(); return; }
+  if (mode === "today" || mode === "feed") {
+    if (k === "[" || k === "arrowup") to(cards[i - 1]);
+    else if (k === "]" || k === "arrowdown") to(cards[i + 1]);
+    else if (k === "n") to(newest());
+    else return;
+  } else {
+    if (k === "arrowdown" || k === "n") to(newest());
+    else if (k === "arrowup") to(cards[i - 1]);
+    else if (mode === "prompt" && "1234".includes(k)) to(cards.filter(y => y.key !== at).reverse()[k - 1]);
+    else return;
+  }
+  e.preventDefault();
+});
+document.addEventListener("keyup", e => { if (e.key === " " && mode === "auto") { held = false; autoSwap(); } });
+setMode("today");
+
+// self-check: open with ?test, result in the tab title
+if (location.search.includes("test")) {
+  const fails = [];
+  for (const m of Object.keys(MODES)) {
+    setMode(m);
+    next(); next(); const first = cur().say;
+    while (n < CALL.length) next();
+    const kept = cards.some(y => y.say === first);
+    if (kept !== (m !== "today")) fails.push(m + " first card kept=" + kept);
+    if (m !== "today" && m !== "auto" && cur().say !== first) fails.push(m + " screen moved by itself");
+    timers.forEach(clearTimeout);
+  }
+  setMode("today");
+  document.title = fails.length ? "FAIL " + fails.join("; ") : "PASS";
+}
+</script>
+</body>
+</html>

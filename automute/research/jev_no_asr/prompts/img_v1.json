@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. The image shows the callee's line audio, time left to right, from 1 s before pickup (red vertical line) until now (right edge); tick labels are seconds from pickup. Top: spectrogram (low pitch at the bottom, bright = loud sound). Bottom strip (if present): loudness envelope, with a green bar on top where a speech detector heard speech. A live person usually says one short greeting (a single bright blob under ~0.8 s wide on the time axis) or nothing, then WAITS: a long dark/flat gap up to the right edge. Recordings (voicemail, carrier message, call screener, company menu) talk at once, often already left of the red line, in long runs of bright speech with only thin dark gaps. A thin flat horizontal line (a pure tone / beep) means a machine. Who answered?",
+  "criteria": {
+   "human": "A short single blob of speech (under ~0.8 s) followed by a wide dark gap of 0.8 s or more, or a few short blobs separated by wide gaps (person saying 'Hello? ... Hello?').",
+   "voicemail": "Bright speech that runs on for 1.5 s or more with only thin gaps, often starting before the red line; may end in a thin horizontal tone line (the beep).",
+   "call_screener": "A long run of steady speech right at pickup (1.5 s or more), synthetic-looking regular rhythm.",
+   "phone_menu": "Long speech, often with music (horizontal stripes everywhere) or quieter, several phrases.",
+   "unclear": "Too little yet: no speech, or speech that is still short and still going at the right edge."
+  }
+ }
+}

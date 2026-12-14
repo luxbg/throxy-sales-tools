@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. Per-second speech-recognizer timeline from pickup; each line = all words so far, unchanged line = silence. ASR drops 'not' and '?', mishears ('movie box' = Mobilbox, 'Wolfsmeer' = Voicemail, 'la maison' / 'bien sûr' = messagerie / bien sur, 'you preach' = you reached), may pick the wrong language. Recordings start at once, often mid-sentence, and grow every second. A person says a short greeting, name or question, then waits (line unchanged) or stays silent. A greeting, name or fragment only on the newest line is unclear, unless it is a repeated greeting, '<name> speaking' or a live reaction. Who answered?",
+  "criteria": {
+   "human": "Short greeting/name/'yes' unchanged on a later line, 'Hello. Hello.', '<name> speaking', 'who is this', 'one second', 'call you back', 'vous voulez me contacter'. Never about messages, availability, recording or calling.",
+   "voicemail": "Recorded mailbox, personal greeting or carrier message, any language, partial or garbled: voicemail, mailbox, forwarded / weitergeleitet / transféré / redirigido, Mobilbox, Combox, Sprachbox, messagerie, répondeur, buzón, segreteria, telefonsvarer, EE / O2 messaging, you('ve) reached, greeting running on into name + sentence ('Hi, this is…', 'Bonjour, vous êtes / je suis / c'est…'), take your call, missed your call, (not) available / disponible / erreichbar, nicht gestört, leave a message, at the tone, the person you're calling / trying to reach, digits read out, Movistar, Orange.",
+   "call_screener": "Assistant asking who calls: record/say your name and reason for calling, what's your name, cuál es tu nombre, votre nom et le motif, Ihren Namen und den Grund, I'm an AI / virtual assistant, Call Assist / Call Screening, I'll see if this person is available.",
+   "phone_menu": "Company line: thank you for calling / welcome / willkommen / bienvenue <company>, press <n>, appuyez, our hours, call may be monitored, a slogan.",
+   "unclear": "Silence, a lone filler word, or a greeting, name or fragment only on the newest line."
+  }
+ }
+}

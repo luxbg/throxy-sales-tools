@@ -1,0 +1,13 @@
+{
+ "who_answered": {
+  "type": "choice",
+  "instructions": "Outbound sales call. State = per-second timeline of a speech recognizer from pickup ('n s:' = all words heard so far; same text as the line before = silence that second). The recognizer drops 'not' and '?', mishears words ('movie box' = Mobilbox, 'Wolfsmeer weitergeleitet' = an Voicemail weitergeleitet, 'la maison' = la messagerie, 'you preach' = you reached) and guesses the wrong language. Recordings start at once, often mid-sentence, and grow every second. A live person says a short greeting, name or question and then WAITS (text unchanged) or stays silent. Words that appear only on the newest line are not proof of a person: a greeting, name or fragment there is unclear unless it is already a repeated greeting, '<name> speaking' or a live reaction. Who answered?",
+  "criteria": {
+   "human": "A short greeting/name/'yes' that stayed unchanged on a later line, a repeated greeting ('Hello. Hello.'), '<name> speaking', 'who is this', 'sorry, one second', 'call you back', 'vous voulez me contacter'. Never words about messages, availability, recording or calling.",
+   "voicemail": "Recorded mailbox, personal greeting or carrier message, any language, even partial or garbled: voicemail, mailbox, forwarded to / weitergeleitet / transféré / redirigido, Mobilbox, Combox, Sprachbox, messagerie, répondeur, buzón, segreteria, telefonsvarer, EE / O2 messaging service, 'you('ve) reached', 'Hi, this is <name>' or 'Bonjour, vous êtes' going on, can('t) take your call, missed your call, not available / indisponible / nicht erreichbar / no está disponible, nicht gestört werden, leave a message, at the tone, the person you're calling / trying to reach, a phone number read as digits, a carrier name (Movistar, Orange).",
+   "call_screener": "Automated assistant asking who is calling: record/say your name and reason for calling, what's your name, ¿cuál es tu nombre, enregistrez votre nom et le motif, Ihren Namen und den Grund, I'm an AI / virtual assistant, Call Assist / Call Screening by Google, I'll see if this person is available.",
+   "phone_menu": "Company line: thank you for calling / welcome to / herzlich willkommen / bienvenue chez <company>, press <n>, appuyez sur, our hours, this call may be monitored, a company slogan.",
+   "unclear": "Silence, a lone filler word, or a greeting, name or fragment that appeared only on the newest line (wait to see if it pauses or keeps talking)."
+  }
+ }
+}

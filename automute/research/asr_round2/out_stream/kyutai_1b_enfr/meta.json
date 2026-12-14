@@ -1,0 +1,11 @@
+{
+ "engine": "kyutai_1b_enfr",
+ "repo": "kyutai/stt-1b-en_fr-mlx",
+ "chunk_ms": 80,
+ "load_s": 2.8,
+ "step_ms_p50": 27.3,
+ "step_ms_p95": 29.6,
+ "peak_rss_mb": 2245,
+ "mlx_peak_mb": 2314,
+ "note": "en/fr phone-country clips only"
+}

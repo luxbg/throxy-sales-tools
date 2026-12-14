@@ -1,0 +1,10 @@
+src/
+clients-auto/
+pulse-src/
+dist/
+.wrangler/
+node_modules/
+names.txt
+batches.txt
+.DS_Store
+video/
