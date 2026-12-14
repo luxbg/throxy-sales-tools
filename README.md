@@ -12,14 +12,14 @@ Tools I built for myself while working as an SDR (outbound cold caller) at Throx
 | [`dashboard/`](dashboard) | Call-script dashboard. One page per client with opener, pitch, fit-check questions, objections and booking lines, plus spoken-pause cues. Scripts are generated from each client's brief by `build_clients.py` and checked by `check.js`. The client scripts themselves are left out, so you add your own under `src/` and `clients/`. |
 | [`talk-tracks/`](talk-tracks) | Earlier "call cockpit": a keyboard-driven page for jumping between clients and script steps. |
 | [`call-helper/`](call-helper), [`coach-ideas/`](coach-ideas) | Small experiments for live call help and coaching. |
-| [`callprep/`](callprep) | Script to prep call notes. |
+| [`callprep/`](callprep) | Builds restructured per-client call-prep data from source sheets. |
 | [`shift-study/`](shift-study) | Scripts to record and analyse my own shifts (screen OCR plus audio) to find what wastes time. |
 
 ## How I used it
 
 I dial from a browser-based dialer all day. Most calls end in voicemail, and the first seconds of each ring-through are a loss if you listen to them. `automute` mutes the call, decides within about 3 seconds whether it's a human, and unmutes or hangs up. The dashboard gave me the right script and objection answers for whichever client I was calling, without searching a doc mid-call.
 
-All of this was personal tooling for my own work on my own machine. It is not affiliated with or endorsed by Throxy or Maestro.
+All of this started as personal tooling for my own work. Other SDRs at Throxy later logged into the dashboard and used it. That version (Next.js, with live line suggestions) is not included here because it holds private client data. It is not an official Throxy or Maestro product.
 
 ## Running it
 
